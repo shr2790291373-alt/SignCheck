@@ -1,0 +1,8 @@
+.bar{gap:15px}.identity{margin-right:auto}#return{background:transparent;border:1px solid #475a79}#use{background:#3068e1;color:white;border-color:#3068e1;min-height:38px}#use:disabled{opacity:.55}
+header{position:sticky;top:0;z-index:8}
+@media(max-width:950px){.identity{display:none}.bar-right{gap:9px}}
+@media(max-width:600px){.bar{gap:6px}.bar-right .divider,#help{display:none}.bar .btn{padding:0 9px;font-size:12px;white-space:nowrap}.bar-right .model span{display:none}.mast h1{font-size:20px}.mast p{margin-top:20px}.mast .btn{padding:0 7px}.mast .btn>svg{display:none}}
+/* Keep advanced edits inside the project's dialog. New files enter through chat. */
+body.adjust .identity,body.adjust .mast .actions,body.adjust #paste,body.adjust #clear{display:none}
+body.adjust .bar{justify-content:space-between}
+body.adjust .mast h1{font-size:20px}

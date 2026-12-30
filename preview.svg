@@ -1,0 +1,21 @@
+<svg viewBox="0 0 208 154" xmlns="http://www.w3.org/2000/svg" fill="none">
+<defs>
+ <linearGradient id="paper" x2=".8" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#f5f9ff"/></linearGradient>
+ <linearGradient id="edge" x2="1" y2=".9"><stop stop-color="#c9daff"/><stop offset="1" stop-color="#91b2ff"/></linearGradient>
+ <linearGradient id="shield" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#548aff"/><stop offset="1" stop-color="#1b58d7"/></linearGradient>
+ <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#b0c9f8"/></pattern>
+ <filter id="shadow" x="-40%" y="-30%" width="180%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#3469be" flood-opacity=".15"/></filter>
+</defs>
+<ellipse cx="103" cy="79" rx="82" ry="58" fill="#f1f6ff"/>
+<circle cx="163" cy="57" r="23" fill="url(#dots)"/><circle cx="44" cy="109" r="20" fill="url(#dots)"/>
+<rect width="77" height="99" x="54" y="25" rx="8" transform="rotate(-10 92 74)" fill="#e3edff" stroke="#c4d9fd" stroke-width="1.5"/>
+<g filter="url(#shadow)">
+<path d="M71 17h52l20 20v82a8 8 0 0 1-8 8H71a8 8 0 0 1-8-8V25a8 8 0 0 1 8-8Z" fill="url(#paper)" stroke="url(#edge)" stroke-width="1.8"/>
+<path d="M123 17v15a5 5 0 0 0 5 5h15" stroke="#b5ccfa" stroke-width="1.5" fill="#e3eeff"/>
+<g fill="#cbdcfc"><rect x="76" y="38" width="34" height="5" rx="2.5"/><rect x="76" y="56" width="15" height="5" rx="2.5"/><rect x="76" y="69" width="54" height="5" rx="2.5"/><rect x="109" y="82" width="21" height="5" rx="2.5"/><rect x="76" y="95" width="42" height="5" rx="2.5"/></g>
+<g fill="#82aafa"><rect x="95" y="55" width="35" height="7" rx="3.5"/><rect x="76" y="81" width="29" height="7" rx="3.5"/></g>
+<path d="M142 77c7 6 17 10 26 12v14c0 15-8 26-26 35-18-9-26-20-26-35V89c10-2 19-6 26-12Z" fill="url(#shield)" stroke="white" stroke-width="3"/>
+<path d="m131 106 7 7 14-16" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="m35 47 1-6 6-1-6-1-1-6-1 6-6 1 6 1zm125-25 1-5 5-1-5-1-1-5-1 5-5 1 5 1z" fill="#8bb1ff"/><circle cx="184" cy="92" r="2.5" fill="#a6c6ff"/><circle cx="27" cy="80" r="3" fill="#c8dbff"/>
+</svg>

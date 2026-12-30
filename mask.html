@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>合同脱敏 · 签前 SignCheck</title><link rel="icon" href="logo.svg"><link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="embedded.css"></head>
+<body>
+<header><div class="wrap bar">
+ <button id="return" class="btn compact">← 返回项目</button><div class="identity"><img src="logo.svg" width="35" height="35" alt=""><strong>签前</strong><span>SignCheck</span></div>
+ <div class="bar-right"><button class="model" id="model" title="查看本机识别状态"><i></i><span>正在加载本机模型</span></button><b class="divider"></b><button id="help" data-ico="help" aria-label="使用说明">使用说明</button><button id="use" class="btn primary" disabled>核对完成，继续 →</button></div>
+</div></header>
+<main class="wrap">
+ <section class="mast">
+   <div><h1>核对脱敏副本</h1><p><i data-ico="lock"></i>仅在本机处理，核对后再决定是否发送副本</p></div>
+   <div class="actions"><div class="menu-anchor"><button class="btn" id="example" data-ico="bookmark" aria-expanded="false">试用示例<i data-ico="chevron"></i></button>
+    <div id="choices" class="fly" hidden><strong>选择虚构合同</strong><button data-sample="lease">房屋租赁合同</button><button data-sample="service">装修服务合同</button><button data-sample="sale">二手买卖合同</button></div></div>
+    <button class="btn primary" data-ico="upload" id="import">导入文件</button>
+    <input type="file" id="file" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp" multiple hidden>
+   </div>
+ </section>
+ <section class="scope" aria-label="识别类别"><strong id="scopeTitle">识别范围</strong><div id="groups"></div></section>
+ <div id="notice" role="status" hidden></div>
+ <section class="panels" id="panels">
+  <article id="left">
+    <div class="pane-head"><h2><i data-ico="doc"></i>合同原文</h2><span class="filename" id="filename"></span>
+    <div class="tools"><button id="paste" data-ico="paste">粘贴</button><button id="edit" data-ico="edit" hidden>编辑原文</button><b class="divider"></b><button id="clear" data-ico="trash">清空</button></div></div>
+    <div class="surface input" id="entry">
+      <textarea id="source" aria-label="合同原文" placeholder="在这里输入或粘贴合同内容…" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" translate="no"></textarea>
+      <button id="drop" class="drop">
+        <span class="papericon" data-ico="cloud"></span><strong>拖放文件到这里，或<span>选择文件</span></strong>
+        <small>TXT、DOCX、PDF 或图片<span> · 每份最多 20 MB</span></small>
+      </button>
+    </div>
+    <div class="surface text" id="original" tabindex="0" role="region" aria-label="已标记的合同原文" hidden></div>
+    <div class="pane-foot"><span class="stats" id="count">0 字</span><span class="hint" id="hint"></span>
+      <button class="btn primary" id="start" data-ico="scan">开始脱敏</button>
+      <button class="btn compact" id="undo" data-ico="undo" hidden>撤销</button>
+    </div>
+  </article>
+  <article id="right">
+    <div class="pane-head"><h2><i data-ico="shield"></i>脱敏副本</h2><span class="counter" id="counter" hidden></span>
+      <div class="tools"><button id="sync" data-ico="link" aria-pressed="true" hidden>同步滚动</button></div>
+    </div>
+    <div class="surface empty" id="empty">
+      <img src="preview.svg" alt="" width="185" height="137"><strong>脱敏结果将显示在这里</strong>
+      <p>同一个人多次出现时，沿用同一个代号</p>
+    </div>
+    <div class="surface text" id="result" tabindex="0" role="region" aria-label="脱敏副本正文" hidden></div>
+    <div class="pane-foot"><span class="stats" id="safety"><i data-ico="info"></i>使用前请核对全文</span>
+      <button class="btn compact" id="copy" data-ico="copy" disabled>复制</button>
+      <button class="btn compact" id="save" data-ico="download" disabled>下载 TXT</button>
+    </div>
+  </article>
+ </section>
+ <div class="tip"><i data-ico="bulb"></i><span id="tips">自动识别可能有遗漏。完成脱敏后，选中原文可补遮，点击高亮内容可修改或恢复。</span></div>
+</main>
+<div id="floating" class="fly" hidden></div>
+<div id="dropzone" hidden><span data-ico="upload">松开以导入文件</span></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-top"><h2 id="dialog-title"></h2><button data-ico="x" aria-label="关闭" id="close"></button></div>
+<div id="body"></div><div id="buttons"></div></dialog>
+<script src="mask.js" type="module"></script>
+</body></html>

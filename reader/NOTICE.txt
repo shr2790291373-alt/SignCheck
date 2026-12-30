@@ -1,0 +1,20 @@
+Third-party assets used by the local document reader
+
+pdf/
+  Mozilla PDF.js (pdfjs-dist 5.6.205, legacy browser build)
+  https://github.com/mozilla/pdf.js
+  Apache License 2.0, see pdf/LICENSE.
+  CMaps, fonts and decoders carry separate notices in their own directories.
+
+ocr/
+  @paddleocr/paddleocr-js 0.4.2 (browser worker)
+  PP-OCRv6_tiny_det and PP-OCRv6_tiny_rec (ONNX inference archives)
+  https://github.com/PaddlePaddle/PaddleOCR
+  See LICENSE-PaddleOCR.txt.
+  The worker includes OpenCV.js, @techstark/opencv-js, js-yaml,
+  clipper-lib (Angus Johnson and contributors) and ONNX Runtime Web.
+  See LICENSE-OpenCV.txt, LICENSE-techstark.txt, LICENSE-js-yaml.txt
+  and LICENSE-clipper.txt.
+  ONNX Runtime Web 1.23.2 (WASM/JSEP runtime)
+  https://github.com/microsoft/onnxruntime
+  See LICENSE-ONNX.txt and THIRD-PARTY-ONNX.txt.

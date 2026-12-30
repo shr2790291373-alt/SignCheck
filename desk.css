@@ -1,0 +1,26 @@
+/* Live workspace additions to the approved navy interface */
+[hidden]{display:none!important}
+.service{padding:12px 0;border-bottom:1px solid var(--line)}.service .row{margin-top:6px}.service .row small{flex:none}.service .field{min-width:0;margin:0!important;padding:8px 11px}.service a,.source a{font-size:13px;color:#245bc3;text-decoration:none}
+#service-msg,.probe{font-size:13px;overflow-wrap:anywhere}#service-msg{margin:10px 0}.probe:not(:empty){margin-top:6px}
+.reviewText{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid var(--line);border-radius:10px;max-height:36vh;padding:14px;line-height:1.85;font-size:14px;margin:12px 0}
+.reviewText em{background:#e8f3ff;color:#1b51a8;font-style:normal;border-radius:4px}
+textarea.field{resize:vertical;line-height:1.6}.consent{display:flex;align-items:flex-start;gap:8px;margin-top:13px;cursor:pointer}.consent input{margin:5px 1px;accent-color:var(--blue)}.space{padding:14px}
+.card .fileline{margin:0;overflow-wrap:anywhere}.oops{border-left:3px solid #c47e3b;padding:12px 16px;margin-bottom:12px;background:#fff7ed;color:#8d4806}
+.copybody{white-space:pre-wrap;word-break:break-word}.docname{font:14px/1.6 system-ui;color:var(--slate);margin-bottom:19px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#anchor{background:#ffe8a4;border-bottom:2px solid #e2a839;color:inherit}
+.audit{margin:15px 0 0}.rbody,.answer,.bubble,.risktext,.modalbody{overflow-wrap:anywhere}
+.rbody p{margin:8px 0}.audit summary,.source summary{cursor:pointer;color:#2651a4;font-size:13px}.source{margin-block:12px}.source p{white-space:pre-line}
+blockquote{border-left:3px solid #7498e1;background:#f0f5ff;color:#32548a;padding:10px 13px;margin:0 0 10px;white-space:pre-line}
+.tasking{display:flex;align-items:center;gap:10px}.tasking i{display:block;width:18px;height:18px;border:2px solid #cbdafe;border-right-color:var(--blue);border-radius:50%;animation:live-spin .95s infinite linear}
+@keyframes live-spin{to{transform:rotate(360deg)}}
+
+.paper .clause,.paper .quote-link{white-space:pre-wrap}
+.paper .quote-link{font:inherit;text-align:inherit;overflow-wrap:anywhere;max-width:100%}
+.editor-window{width:min(1260px,96vw);max-width:96vw;height:92dvh;max-height:96dvh;overflow:hidden;padding:0}
+.editor-window .editor{display:block;width:100%;height:100%;border:0}
+#workstate{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.tasking i{animation:none}}
+.paper .clause.hit mark:not(#anchor){background:transparent;color:inherit}
+.card .excerpt{overflow-wrap:anywhere}
+
+@media(max-width:395px){.roomhead .actions .quiet.square{display:inline-flex}}
