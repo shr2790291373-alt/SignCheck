@@ -1,0 +1,50 @@
+// Check the published path, or replay exactly the same tree from disk before deployment.
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path')
+const base='https://shr2790291373-alt.github.io/SignCheck/'
+const online=process.argv.includes('--online')
+const out=fs.mkdtempSync('/private/tmp/signcheck-site-')
+console.log(out)
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--disable-background-networking']})
+ const page=await browser.newPage({viewport:{width:1360,height:910}})
+ const errors=[],posts=[]
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+ page.setDefaultTimeout(18000)
+ page.on('response',r=>{if(!r.ok())console.log(r.status(),r.url())})
+ await page.route('**/*',route=>{
+   const req=route.request(),url=req.url()
+   if(req.method()!=='GET'||!url.startsWith(base)){posts.push(url);return route.abort()}
+   if(online)return route.continue()
+   const file=path.join(__dirname,'../dist/',url.split('?')[0].slice(base.length)||'index.html')
+   const contentType=/\.m?js$/.test(file)?'text/javascript':file.endsWith('.wasm')?'application/wasm':undefined
+   return route.fulfill({path:file,contentType})
+ })
+ const click=async a=>(await page.locator('dialog[open]').count()?page.locator('dialog[open]'):page).locator('[data-a="'+a+'"]:visible').first().click()
+ const shot=n=>page.screenshot({path:out+'/'+n+'.png'})
+ const visible=s=>page.locator(s).first().waitFor({state:'visible',timeout:60000})
+ try{
+   await page.goto(base+'index.html')
+   await visible('#detail');await shot('home')
+   await click('settings');assert.equal(await page.locator('input[type=password]').count(),0);await click('close')
+   await click('openDraft:1');await click('example');await click('approve');await click('say:1')
+   await page.check('#consent');await click('build')
+   const download=page.waitForEvent('download');await click('newversion');await (await download).saveAs(out+'/result.docx')
+   await click('toReview');await visible('#maskedPreview')
+   await click('approve');await click('say:1');await click('say:0');await click('basicReview')
+   await visible('#report')
+   assert.match(await page.innerText('#report'),/基础检查/)
+   assert.match(await page.innerText('#report'),/押金退还/)
+   await shot('report');await click('tab:2');await click('draft');await visible('.paper')
+   await click('home');await click('openReview:1');await visible('#report')
+   await click('tasks');await click('reference');await page.click('dialog summary');assert.match(await page.innerText('dialog'),/建议：/)
+   await click('close');await click('home')
+   await page.setViewportSize({width:390,height:844})
+   await page.goto(base);await visible('#rows');await click('openReview:1');await click('example')
+   await visible('#maskedPreview');await click('approve');await click('say:0');await click('say:0')
+   await click('basicReview');await visible('#report');await shot('mobile')
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+   assert.deepEqual(posts,[]);assert.deepEqual(errors,[])
+   console.log('PASS',online?'GitHub Pages':'preview',base,'HTML, draft, Word export, basic review, round trip, mobile, no POST.')
+ }catch(e){await shot('failed');throw e}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

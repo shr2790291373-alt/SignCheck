@@ -1,9 +1,11 @@
-import {status, check, settings, saveSettings, wipe} from './services.js'
+import {webDemo, status, check, settings, saveSettings, wipe} from './services.js'
 import {report as reviewReport, paper as contractPaper} from './report.js'
 import {samples} from './samples.js'
+import {drafting} from './drafting.js'
 import {agent} from './agent.js'
 
 // Original workspace views. Guided examples have a separate, offline conversation.
+const settingsLabel=webDemo?'体验说明':'接口设置'
 const guide=()=>btn('guide','原型导览','guide','map');
 const choices=(items,kind='say')=>`<div class="pills">${items.map((c,i)=>btn(kind+':'+i,esc(c))).join('')}</div>`;
 const typeInfo=[
@@ -80,37 +82,139 @@ function exampleReport(p){
    issues:t.issues.map(([,title,quote,,impact,revision,talk])=>({title,quote,impact,revision,talk,severity:'示例',sources:[]})),
    calls:[],message:'预置案例，未调用模型或法律检索服务。',evidence:[]}
 }
-function resetDemo(){
-projects=[seed(1,'滨江租房',0,'start'),seed(2,'工作室装修',1,'mask'),seed(3,'二手相机交易',2,'report')];projects[0].log=[['ai','你好，我是签小查。今天想聊什么？'],['user','我准备在滨江租房，刚收到一份合同，想在签之前看一看。']];projects[1].when='昨天';projects[2].when='12 月 24 日';selection=1;archived=false;filter=''
+// A project's navigation is deliberately outside review snapshots. Restoring a
+// review never rewinds its drafts, or restores any other task's consent.
+const sessions=new WeakMap()
+function session(p){
+ let s=sessions.get(p)
+ if(!s){
+   s={review:p,active:p}
+   sessions.set(p,s)
+ }
+ return s
 }
-const statusWord=p=>p.busy?'处理中':({start:'待开始',mask:'待核对副本',report:'查看报告'}[p.stage]||stepTitle[p.stage]);
-const realProjects=()=>projects.filter(p=>p.archived===archived);
+function currentTask(root){
+ const p=session(root).active
+ p.name=root.name
+ return p
+}
+function projectBusy(p){
+ if(!p)return false
+ const s=session(p)
+ return s.review.busy||s.draft?.busy||s.consult?.busy
+}
+function taskOf(root,kind){
+ const s=session(root)
+ if(!s[kind]){
+   const p=record(root.id,root.name,root.type)
+   p.task=kind
+   if(kind==='draft')drafts.init(p)
+   sessions.set(p,s)
+   s[kind]=p
+ }
+ s[kind].name=root.name
+ return s[kind]
+}
+const isDraft=p=>p?.task==='draft'
+function selectTask(from,kind,input=''){
+ const s=session(from)
+ if(projectBusy(from))return notify('请先等待当前任务完成。')
+ if(modal.open)modal.close()
+ const p=taskOf(s.review,kind)
+ if(p.stage==='start'){
+   if(kind==='draft'){p.stage='import';p.log.push(['user','我想生成合同。'])}
+   if(kind==='review'){p.known={};p.stage='import';p.log.push(['user','我想审查合同。'])}
+   if(kind==='consult'){p.stage='consult';p.log.push(['user','先问个问题。'])}
+ }
+ jumpIn(p)
+ if(input){
+   if(p.input&&p!==from)return notify('已保留原有输入，请先处理后继续。')
+   if(p!==from)from.input=''
+   p.input=input
+   if(isDraft(p))return drafts.send(p)
+   return liveAgent.talk(p,input)
+ }
+}
+function taskMenu(p){
+ const {draft,review}=session(p)
+ const detail=review.stage==='start'?'导入材料，在本机脱敏后核对':stepTitle[review.stage]
+ showModal('项目内切换任务','<p class="muted">同一项目内保留草稿和审查进度。</p><div class="branch">'+
+  branch('draft','pen','生成合同',draft?drafts.stepTitle[draft.stage]+' · 继续起草':'填写约定，生成可编辑的 Word 草稿')+
+  branch('review','seal','审查合同',detail)+
+  (p.doc?branch('reference','doc','参考这份合同起草','在填写约定时查看原文和已有建议'):'')+(webDemo?'':branch('consult','talk','签前咨询','单独提问，不附带合同'))+'</div>')
+}
+function projectDetails(p){
+ const {draft,review}=session(p)
+ const stats=[draft?.versions.length?'草稿 '+draft.versions.length+' 版':'',review.file?'审查材料 '+(review.versions.length+1)+' 份':''].filter(Boolean)
+ const idle=['start','consult'].includes(p.stage)
+ const steps=isDraft(p)?['项目对话','填写约定','确认立场','核对内容','查看草稿']:
+   idle?['项目对话','选择生成或审查','准备合同材料','核对关键信息','查看草稿或报告']:['项目对话','导入与脱敏','确认审查需求','审查条款','查看报告']
+ const at=isDraft(p)?({import:1,mask:1,role:2,confirm:3,report:4})[p.stage]:currentStage(p)
+ const title='<div class="between"><small>已选项目</small>'+ib('manage:'+p.id,'项目操作','dots')+'</div><h2>'+esc(p.name)+'</h2><p class="muted">'+data(p).name+'　/　'+(stats.join(' · ')||'暂无材料')+'</p>'
+ const head=title+meter(steps,at)
+ if(archived)return head+btn('restore:'+p.id,'恢复项目','pri full','redo')
+ const demo=p.type<3?btn('sample:'+p.id,'预览示例报告','quiet sm','eye'):''
+ return head+'<div class="task-pair">'+btn('openDraft:'+p.id,draft?'继续生成':'生成合同',isDraft(p)?'pri':'tint','pen')+
+   btn('openReview:'+p.id,review.stage==='start'?'审查合同':'继续审查',!idle&&!isDraft(p)?'pri':'tint','seal')+
+   '</div><div class="project-links">'+btn('open:'+p.id,idle?'进入对话':'继续对话','quiet sm','talk')+demo+'</div>'
+}
+function transferDraft(p){
+ if(!isDraft(p)||p.stage!=='report'||projectBusy(p))return
+ const {review}=session(p)
+ if(modal.open)modal.close()
+ const text=drafts.full(p)
+ if(review.doc?.raw===text&&review.sourceVersion===p.version)return selectTask(p,'review')
+ // Existing reviews are captured by the same versioning path used for uploads.
+ if(review.stage==='ocr')return showModal('还有材料未校对',hint('请先完成当前审查材料的文字校对，再导入草稿。')+actionrow(btn('review','继续校对','pri'),btn('close','取消')))
+ if(review.stage==='report'&&!review.report)exampleReport(review)
+ if(!review.doc&&review.stage==='mask'){review.stage='import';review.file='';review.log=[]}
+ review.name=p.name
+ session(p).active=review
+ cur=review
+ isPhonePaper=false
+ return liveAgent.scanDraft(review,text,p.version)
+}
+function uploadFor(p,files){
+ if(isDraft(p))return drafts.upload(p,files)
+ if(p.task==='consult'){
+   if(projectBusy(p))return
+   selectTask(p,'review')
+   if(cur.busy)return notify('请等材料处理完成再添加文件。')
+   p=cur
+ }
+ return liveAgent.upload(p,files)
+}
+
+function resetDemo(){
+projects=[seed(1,'滨江租房',0,'start'),seed(2,'工作室装修',1,'mask'),seed(3,'二手相机交易',2,'report')];projects[0].log=[['ai','你好，我是签小查。今天想聊什么？'],['user','我准备在滨江租房，想先把租房合同的事弄清楚。']];projects[1].when='昨天';projects[2].when='12 月 24 日';selection=1;archived=false;filter=''
+}
+const statusWord=p=>p.busy?'处理中':isDraft(p)?drafts.stepTitle[p.stage]:({start:'待开始',mask:'待核对副本',report:'查看报告'}[p.stage]||stepTitle[p.stage]);
+const realProjects=()=>projects.filter(p=>p.archived===archived).map(currentTask);
 const currentStage=(p)=>['start','consult'].includes(p.stage)?0:progressStep[p.stage]<=1?1:progressStep[p.stage]<=3?2:p.stage==='report'?4:3;
 const meter=(names,i)=>'<div class="track">'+names.map((t,n)=>`<div class="step ${n<i?'past':n===i?'now':''}"><i>${n<i?ico('check',12):n===i?ico('next',11):''}</i>${t}</div>`).join('')+'</div>';
 function brandMark(){return logo}
 function renderHome(){
 screen='home';cur=null;deckMode=false;isPhonePaper=false;clearTimeout(job);let list=realProjects();
 app.innerHTML=`<main class="home"><aside class="rail">${logo}${['我的项目','已归档'].map((t,i)=>`<button class="nav ${archived===!!i?'sel':''}" data-a="${i?'archives':'home'}">${ico(i?'archive':'grid',18)}${t}</button>`).join('')}
-<div style="flex:1"></div><button class="nav" data-a="settings">${ico('list')}接口设置</button><button class="nav" data-a="privacy">${ico('seal')}隐私说明</button>
-<div class="navfoot"><div class="ava">林</div><div class="grow">林小雨<small style="display:block">本机工作台</small></div>${ib('exit','退出当前工作台','out')}</div></aside>
+<div style="flex:1"></div><button class="nav" data-a="settings">${ico('list')}${settingsLabel}</button><button class="nav" data-a="privacy">${ico('seal')}隐私说明</button>
+<div class="navfoot"><div class="ava">林</div><div class="grow">林小雨<small style="display:block">${webDemo?'在线体验版':'本机工作台'}</small></div>${ib('exit','退出当前工作台','out')}</div></aside>
 <section class="shell"><div class="between homebar">${logo}<div class="row muted path">个人空间 ${ico('next',13)} <b>${archived?'已归档':'项目管理'}</b></div><div class="row"><span class="security">${btn('privacy','原件仅在本机','quiet sm','lock')}</span>${guide()}${ib('menu','更多操作','dots','mobilemenu')}</div></div>
-<div class="between headline"><div><h1>${archived?'已归档':'我的项目'}</h1><p class="muted">${archived?'恢复后可以继续上次的对话。':'选择一个项目，从上次的对话继续。'}</p></div>${archived?btn('home','我的项目','','back'):btn('create','新建项目','pri','plus')}</div>
-${list.length?`<div class="dashboard"><section class="panel"><div class="between tabletop"><h3>${archived?'已归档':'进行中'}　<small>${list.length}</small></h3><label class="search">${ico('search',16)}<input id="find" type="search" aria-label="搜索项目" placeholder="搜索项目" value="${esc(filter)}"></label></div><div class="th"><span>项目名称</span><span>当前进度</span><span class="hide-mobile">更新</span><span></span></div><div id="rows"></div><div class="tfooter">${archived?'归档项目不会参与当前审查。':'项目内的对话、合同与报告放在一起。'}</div></section><aside id="detail" class="summary panel"></aside></div>`:`<div class="panel empty">${iconbox('folder')}<h2>${archived?'还没有归档的项目':'从第一件签约的事开始'}</h2><p class="muted">${archived?'结束的项目可以归档，之后随时恢复。':'给项目起个名字，签小查会一步步引导你。'}</p><div class="row wrap">${archived?btn('home','回到我的项目','pri'):btn('create','新建第一个项目','pri','plus')+btn('examples','载入示例项目')}</div></div>`}
-<div class="between wrap home-tip"><div class="flex">${ico('lock',14)}内置项目为虚构示例。刷新会清空本页项目，请先保存报告。</div>${btn('exit','退出工作台','quiet sm','out')}</div></section></main>`;
+<div class="between headline"><div><h1>${archived?'已归档':'我的项目'}</h1><p class="muted">${archived?'恢复后可以继续上次的对话。':'选择一个项目，生成或审查合同。'}</p></div>${archived?btn('home','我的项目','','back'):btn('create','新建项目','pri','plus')}</div>
+${list.length?`<div class="dashboard"><section class="panel"><div class="between tabletop"><h3>${archived?'已归档':'进行中'}　<small>${list.length}</small></h3><label class="search">${ico('search',16)}<input id="find" type="search" aria-label="搜索项目" placeholder="搜索项目" value="${esc(filter)}"></label></div><div class="th"><span>项目名称</span><span>当前进度</span><span class="hide-mobile">更新</span><span></span></div><div id="rows"></div><div class="tfooter">${archived?'归档项目不会参与当前审查。':'同一项目中可以查看合同草稿和审查报告。'}</div></section><aside id="detail" class="summary panel"></aside></div>`:`<div class="panel empty">${iconbox('folder')}<h2>${archived?'还没有归档的项目':'从第一件签约的事开始'}</h2><p class="muted">${archived?'结束的项目可以归档，之后随时恢复。':'给项目起个名字，签小查会一步步引导你。'}</p><div class="row wrap">${archived?btn('home','回到我的项目','pri'):btn('create','新建第一个项目','pri','plus')+btn('examples','载入示例项目')}</div></div>`}
+<div class="between wrap home-tip"><div class="flex">${ico('lock',14)}${webDemo?'在线体验版仅做基础检查，请使用虚构材料。':'内置项目为虚构示例。'}刷新会清空项目，请先导出草稿和报告。</div>${btn('exit','退出工作台','quiet sm','out')}</div></section></main>`;
 if(list.length)refreshRows()
 }
 function refreshRows(){
 let rows=realProjects().filter(p=>(p.name+data(p).name).includes(filter.trim())),sel=rows.find(p=>p.id===selection)||rows[0];
 if(sel)selection=sel.id;
 $('#rows').innerHTML=rows.map(p=>`<div class="project ${p===sel?'active':''}"><button class="name" data-a="select:${p.id}">${iconbox(data(p).icon,data(p).id)}<div class="grow"><div class="ell"><b>${esc(p.name)}</b></div><small>${data(p).name} ${p.role?' / '+esc(p.role):''}</small></div></button><div>${tag(statusWord(p),p.stage==='report'?'done':p.stage==='mask'?'wait':'')}</div><span class="muted hide-mobile">${p.when}</span>${ib('manage:'+p.id,'管理'+esc(p.name),'dots')}</div>`).join('')||'<div class="empty">没有匹配的项目</div>';
-$('#detail').innerHTML=sel?`<div class="between"><small>已选项目</small>${ib('manage:'+sel.id,'项目操作','dots')}</div><h2>${esc(sel.name)}</h2><p class="muted">${data(sel).name}　/　${sel.file?sel.version+' 份合同':'暂无材料'}</p>${meter(['项目对话','导入与脱敏','确认审查需求','审查条款','查看报告'],currentStage(sel))}
-${archived?btn('restore:'+sel.id,'恢复项目','pri full','redo'):btn('open:'+sel.id,sel.stage==='start'?'进入对话':'继续对话','pri full','talk')+(sel.type<3?btn('sample:'+sel.id,'预览'+['租房','装修','买卖'][sel.type]+'审查报告','quiet full sm sp','eye'):'')}`:'<small>换个关键词试试</small>'
+$('#detail').innerHTML=sel?projectDetails(sel):'<small>换个关键词试试</small>'
 }
 
 function welcome(exited=false){
  screen='welcome';cur=null;clearTimeout(job);
  app.innerHTML=`<section class="welcome"><div class="intro"><div class="cover">${logo}<svg viewBox="0 0 280 202" fill="none" stroke-width="1.6" stroke="#2855b9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><ellipse cx="140" cy="176" rx="109" ry="8" fill="#d8e5ff" stroke="none"/><path fill="#abc7ff" d="M37 158V54q0-7 7-7h60l17 18h111v93z"/><g transform="rotate(8 140 87)"><rect x="85" y="16" width="119" height="133" rx="7" fill="white"/><path d="M103 36h37m-37 11h74m-74 11h65m-65 11h36" stroke-width="3" stroke="#adc4fc"/></g><path d="M37 172 24 86h101l16 13h102l-12 73z" fill="#3c6ee2"/><path d="M63 133l10 11 23-28" stroke="white" stroke-width="5"/><path d="m211 108 35 11q1 45-35 58-35-13-35-58z" fill="white"/><rect x="202" y="135" width="18" height="16" rx="3" fill="#b9ceff"/><path d="M205 135v-6a6 6 0 0 1 12 0v6M227 26v18m-9-9h18M42 15v14m-7-7h14"/></svg><div><h2>签之前，先把约定看清楚。</h2></div></div>
- <div class="introtext">${tag('签前　/　本机工作台')}<h1>${exited?'已退出本次工作台':'欢迎使用签前'}</h1><p class="muted">${exited?'本次项目、对话和临时材料已清除。可重新开始或载入虚构示例。':'一件签约的事建一个项目。你可以让签小查审查合同，也可以先问问具体条款。'}</p>
+ <div class="introtext">${tag('签前　/　本机工作台')}<h1>${exited?'已退出本次工作台':'欢迎使用签前'}</h1><p class="muted">${exited?'本次项目、对话和临时材料已清除。可重新开始或载入虚构示例。':'一件签约的事建一个项目。可以生成合同、审查已有合同，也可以直接提问。'}</p>
  <div class="row">${ico('lock',19)}<div><b>先在本机处理</b><small>原件留在本机，确认脱敏副本后才进入审查。</small></div></div><div class="row">${ico('seal',19)}<div><b>查企业时再问你</b><small>每次查询单独确认，跳过不影响审查合同。</small></div></div>
  <p class="tiny">对话与合同只在当前页面保留，关闭或刷新后会被清除。</p>
  ${btn('enter','进入我的项目','pri full','arrow')}${btn('examples','体验示例项目','quiet full')}</div></div></section>`
@@ -122,7 +226,7 @@ function tour(){
 showModal('原型导览',`<p class="muted">选择要看的场景。导览使用虚构样例。导览中不会调用真实服务。回到「我的项目」可继续处理自己的材料。</p><div class="navgrid">${routes.map(([id,n,t],i)=>`<button class="jump" data-a="demo:${id}"><b>${String(i+1).padStart(2,'0')}</b><div><strong>${n}</strong><small>${t}</small></div>${ico('next',15)}</button>`).join('')}</div>`,true)}
 function dialogCreate(p,preview=deckMode){
 showModal(p?'修改项目名称':'新建项目',`<form id="newproject" data-preview="${preview?1:0}" data-id="${p?.id||''}"><label class="label" for="nm">项目名称</label><input class="field" id="nm" maxlength="24" required autofocus placeholder="例如：滨江租房" value="${esc(p?.name||'')}">
-${p?'':`<label class="label" for="type">合同类型</label><select id="type" class="field">${(preview?typeInfo.slice(0,3):typeInfo).map((t,i)=>'<option value="'+i+'">'+t.name+'</option>').join('')}</select><p class="tiny">${preview?'导览中的临时项目不会保存，也不会调用外部服务。':'进入项目后，直接在聊天框告诉签小查你想做什么。'}</p>`}
+${p?'':`<label class="label" for="type">合同类型</label><select id="type" class="field">${(preview?typeInfo.slice(0,3):typeInfo).map((t,i)=>'<option value="'+i+'">'+t.name+'</option>').join('')}</select><p class="tiny">${preview?'导览中的临时项目不会保存，也不会调用外部服务。':'进入项目后可选择生成合同或审查合同。'}</p>`}
 <div class="row sp" style="justify-content:flex-end">${btn('close','取消')}<button class="btn pri" type="submit">${p?'保存名称':'创建并进入对话'}</button></div></form>`)
 }
 function manage(id){
@@ -153,11 +257,11 @@ showModal('选择合同材料',`<p class="muted">用虚构的《${data().title}�
 }
 function badFile(){showModal('这份材料没有读到正文',`<p>原件没有发出。可以重新选择清晰的照片，或改用合同文字。</p>${actionrow(btn('attach','重新选择','pri'),btn('file:文字','改用文字'))}`)}
 const promptText=p=>({
- confirm:'请最后核对一次。确认后，我会结合你的立场和关注点审查这份副本。',
- start:p.log.length?'收到。你可以用下方的「添加合同」发来合同，我会先带你检查哪些信息需要遮住。要从审查合同开始吗？':'你好，我是签小查。我们可以在「'+p.name+'」里接着聊，合同和报告也会放在这里。你想先做什么？',import:'把合同放在这里吧。我会先在本机提取文字，做一份脱敏副本给你核对。',ocr:'我按页识别了文字。请对照原件检查金额、日期和页序。',mask:'发给 AI 之前，请检查这份脱敏副本。有遗漏可以直接修改。',role:'你代表合同里的哪一方？',focus:'你最担心什么？我会先看这一项，也会检查其他条款。',note:'除了合同里写的，对方还有口头承诺吗？有的话，可以直接告诉我。',company:'我在合同里识别到了企业名称。需要单独查询它的风险吗？',match:'找到了名称相近的企业，请确认你要核查哪一家。',busy:'我正在核对合同和你补充的约定。',consult:'你想了解哪一条约定？'
+ confirm:webDemo&&!deckMode?'请核对副本和关注点，确认后在浏览器内检查。':'请最后核对一次。确认后，我会结合你的立场和关注点审查这份副本。',
+ start:p.log.length?'你可以把谈好的条件写成合同，或发来已有合同让我帮你审查。':'你好，我是签小查。在「'+p.name+'」里，你想先做什么？',import:'把合同放在这里吧。我会先在本机提取文字，做一份脱敏副本给你核对。',ocr:'我按页识别了文字。请对照原件检查金额、日期和页序。',mask:webDemo&&!deckMode?'请核对浏览器生成的脱敏副本。':'发给 AI 之前，请检查这份脱敏副本。有遗漏可以直接修改。',role:'你代表合同里的哪一方？',focus:webDemo&&!deckMode?'你想优先核对哪一项？':'你最担心什么？我会先看这一项，也会检查其他条款。',note:'除了合同里写的，对方还有口头承诺吗？有的话，可以直接告诉我。',company:'我在合同里识别到了企业名称。需要单独查询它的风险吗？',match:'找到了名称相近的企业，请确认你要核查哪一家。',busy:'我正在核对合同和你补充的约定。',consult:'你想了解哪一条约定？'
 })[p.stage]||'';
 const optList=p=>({role:deckMode?roleOptions:[...roleOptions,'双方'],focus:[...data(p).focus,'全面检查','跳过'],note:['没有','不记得','跳过'],consult:[data(p).qa]})[p.stage]||[];
-function progress(p){const s=p.scanning?1:progressStep[p.stage];if(s===undefined)return '';return `<div class="topstatus">${['材料','脱敏','需求','企业','审查'].map((n,j)=>`<div class="${j===s?'active':j<s?'past':''}"><i>${j<s?ico('check',12):j+1}</i>${n}</div>`).join('<span></span>')}</div>`}
+function progress(p){if(isDraft(p))return drafts.progress(p);const basic=webDemo&&!deckMode;const s=p.scanning?1:basic&&p.stage==='confirm'?3:progressStep[p.stage];if(s===undefined)return '';return `<div class="topstatus">${(basic?['材料','脱敏','需求','检查']:['材料','脱敏','需求','企业','审查']).map((n,j)=>`<div class="${j===s?'active':j<s?'past':''}"><i>${j<s?ico('check',12):j+1}</i>${n}</div>`).join('<span></span>')}</div>`}
 function fileLine(p){return `<div class="fileline">${iconbox('doc')}<div class="grow"><b>${esc(p.file)}</b><small>虚构样例　/　原件留在本机</small></div>${btn('original','对照原文','sm')}</div>`}
 const maskDuration=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?650:2100;
 function maskingCard(p){
@@ -177,12 +281,13 @@ function maskingCard(p){
  </div>`
 }
 function activeCard(p){
+if(isDraft(p))return drafts.activeCard(p)
 const t=data(p),s=p.stage,n=optList(p);
 if(!deckMode){
  const card=liveAgent.card(p);
  if(card!==null)return card;
 }
-if(s==='start')return reply(esc(promptText(p))+`<div class="pills">${btn('review','审查合同','tint','seal')+btn('consult','先问个问题','','talk')}</div>`);
+if(s==='start')return reply(esc(promptText(p))+`<div class="pills">${(deckMode?'':btn('draft','生成合同','tint','pen'))+btn('review','审查合同','tint','seal')+(webDemo&&!deckMode?'':btn('consult','先问个问题','','talk'))}</div>`);
 if(s==='report')return deckMode?report(p):reviewReport(p);
 if(s==='masking')return reply(maskingCard(p));
 let body='';
@@ -197,7 +302,7 @@ if(s==='company')body=`<div class="card"><div class="between"><b>企业 A</b>${t
 if(s==='match')body=`<div class="card">${candidates(p).map((name,i)=>btn('candidate:'+i,name,'full sp','case')).join('')}${actionrow(btn('skipco','都不符合，跳过','quiet'))}</div>`;
 if(s==='busy')body=`<div class="card"><div class="between"><b>审查进度</b>${tag('演示')}</div><div id="busylist">${busyList(p)}</div>${actionrow(btn('finish','直接看示例报告','pri'),btn('stop','取消审查','quiet'))}</div>`;
 if(n.length)body=choices(n);
-if(s==='consult')body+=actionrow(btn('review','我有合同，开始审查','tint','seal'));
+if(s==='consult')body+=actionrow(deckMode?'':btn('draft','生成合同','tint','pen'),btn('review','审查合同','tint','seal'));
 return reply(esc(promptText(p))+body)
 }
 const candidates=p=>[p.company,p.company.replace('有限公司','服务有限公司')];
@@ -269,10 +374,16 @@ ${blocks.map(part=>{let [head,...body]=part.split('\n'),i=t.issues.findIndex(([n
 }
 function chatbar(p){
 const done=p.stage==='report',busy=!!p.busy||p.stage==='busy'||p.stage==='masking';
-const hintText={report:'继续问这份合同，例如“这句话能再委婉些吗？”',start:'比如，我收到一份合同，想看看有哪些风险…',import:deckMode?'用回形针选择虚构材料，或输入“示例合同”':'直接粘贴合同正文，或用回形针选择文件…',masking:'正在生成脱敏副本…',role:deckMode?'请选择甲方或乙方…':'你是甲方、乙方，还是希望兼顾双方？',note:'写下对方的口头承诺，或选择上面的选项…',busy:'正在核对合同…'}[p.stage]||'回复签小查，或选择上面的选项…';
-return `<div class="inputwrap">${done?`<div class="pills">${btn('asksoft','换个委婉说法','sm')}${btn('tab:2','整理协商清单','sm')}${(!deckMode||p.version===1)?btn('newversion','复核修改稿','sm'):btn('previous','查看上一版','sm')}</div>`:''}
-<div class="chatbox"><textarea rows="1" id="msg" maxlength="${!deckMode&&['start','consult','import'].includes(p.stage)?50000:1200}" aria-label="给签小查发消息" placeholder="${hintText}" ${busy?'disabled':''}>${esc(p.input)}</textarea>
-<div class="between entrytools"><div class="flex tight">${btn('attach',done?'换一份合同':'添加合同','attach','clip',busy?'disabled':'')}${done?btn('backReport','回到报告','sm quiet','doc'):btn('tasks','切换任务','sm quiet','grid',busy?'disabled':'')}</div><button class="send" id="send" data-a="send" aria-label="发送" ${!p.input.trim()||busy?'disabled':''}>${ico('send')}</button></div></div><div class="footnote">${ico('lock',12)}${deckMode?'仅供设计演示 · 材料和 AI 回答均为示例，不会实际上传':'原件留在本机 · 发送前请核对脱敏内容'}</div></div>`
+const draft=isDraft(p)
+const basic=done&&!draft&&!deckMode&&(webDemo||p.report?.local)
+const hintText=basic?'使用上方按钮查看清单、保存报告或更换材料。':draft?({report:'例如，把第四条押金改为 2500 元',import:'输入谈好的条件，或点击上方「填写约定」…',role:'请选择甲方、乙方或双方…'}[p.stage]||'补充约定，或选择上面的选项…'):{report:'继续问这份合同，例如“这句话能再委婉些吗？”',start:'比如，帮我生成一份租房合同，或帮我检查合同风险…',import:deckMode?'用回形针选择虚构材料，或输入“示例合同”':'直接粘贴合同正文，或用回形针选择文件…',masking:'正在生成脱敏副本…',role:deckMode?'请选择甲方或乙方…':'你是甲方、乙方，还是希望兼顾双方？',note:'写下对方的口头承诺，或选择上面的选项…',busy:'正在核对合同…'}[p.stage]||'回复签小查，或选择上面的选项…';
+const shortcuts=done?(draft?drafts.actions(p):
+ (basic?btn('save','保存报告','sm','doc'):btn('asksoft','换个委婉说法','sm'))+
+ btn('tab:2','整理协商清单','sm')+
+ ((!deckMode||p.version===1)?btn('newversion','复核修改稿','sm'):btn('previous','查看上一版','sm'))):''
+return `<div class="inputwrap">${done?'<div class="pills">'+shortcuts+'</div>':''}
+<div class="chatbox"><textarea rows="1" id="msg" maxlength="${draft?2000:!deckMode&&['start','consult','import'].includes(p.stage)?50000:1200}" aria-label="给签小查发消息" placeholder="${hintText}" ${busy||basic?'disabled':''}>${esc(p.input)}</textarea>
+<div class="between entrytools"><div class="flex tight">${btn('attach',draft?'添加参考材料':done?'换一份合同':'添加合同','attach','clip',busy?'disabled':'')}${done&&deckMode?btn('backReport','回到报告','sm quiet','doc'):btn('tasks','切换任务','sm quiet','grid',busy?'disabled':'')}</div><button class="send" id="send" data-a="send" aria-label="发送" ${!p.input.trim()||busy||basic?'disabled':''}>${ico('send')}</button></div></div><div class="footnote">${ico('lock',12)}${deckMode?'仅供设计演示 · 材料和 AI 回答均为示例，不会实际上传':draft?'本机模板起草 · 刷新前请导出 Word 草稿':webDemo?'在线体验 · 合同仅在浏览器中处理':basic?'本机基础检查 · 未调用 AI':'原件留在本机 · 发送前请核对脱敏内容'}</div></div>`
 }
 const turns=arr=>arr.map(([by,s])=>{
  if(by==='status')return `<div class="mask-done" role="status">${ico('seal',15)}${esc(s)}</div>`;
@@ -281,8 +392,8 @@ const turns=arr=>arr.map(([by,s])=>{
 function renderChat(position='bottom'){
  const p=cur,done=p.stage==='report',was=$('.conversation')?.scrollTop||0,dt=$('.paperscroll')?.scrollTop||0;
  app.innerHTML=`<main class="room"><header class="roomhead row">${logo}<div class="crumb flex">${btn('home','我的项目','quiet sm','back','aria-label="回到我的项目"')}<span class="soft">/</span><strong class="ell">${esc(p.name)}</strong></div><div class="row actions">${btn('material','项目资料','quiet sm','folder')}${guide()}${ib('menu','更多操作','dots')}</div></header>
-<section class="mainarea ${done?'split':''} ${isPhonePaper?'paper-on':''}"><div class="chat" aria-label="项目对话"><div class="between chatmeta"><div class="flex left">${orb}<b>签小查</b><span class="tiny">${deckMode?'导览样例':data(p).name}</span></div><div class="row tight">${done?btn('mobileDoc','查看合同','mobileonly sm tint','doc'):tag(p.scanning?'脱敏中':stepTitle[p.stage])}${done?btn('details',esc(p.role)+'视角','sm quiet hide-mobile','list'):btn('privacy','隐私','quiet sm','lock')}</div></div>
-${progress(p)}<section class="conversation" aria-label="聊天记录"><div class="thread">${p.log.length?'<div class="clock">本次项目对话</div>':''}${turns(p.log)}<div id="active">${!deckMode&&p.error?reply(hint(esc(p.error),'caution')):''}${activeCard(p)}</div>${done?turns(p.posts):''}${done&&p.busy?reply(esc(p.busy)):''}</div></section>${chatbar(p)}</div>${done?(deckMode?paper(p):contractPaper(p)):''}</section></main>`;
+<section class="mainarea ${done?'split':''} ${isPhonePaper?'paper-on':''}"><div class="chat" aria-label="项目对话"><div class="between chatmeta"><div class="flex left">${orb}<b>签小查</b><span class="tiny">${deckMode?'导览样例':data(p).name+(isDraft(p)?' · 生成合同':['start','consult'].includes(p.stage)?'':' · 审查合同')}</span></div><div class="row tight">${!deckMode&&!isDraft(p)&&session(p).draft?btn('draft','返回草稿','sm tint','pen'):''}${done?btn('mobileDoc','查看合同','mobileonly sm tint','doc'):tag(p.scanning?'脱敏中':isDraft(p)?drafts.stepTitle[p.stage]:stepTitle[p.stage])}${done?btn('details',esc(p.role)+'视角','sm quiet hide-mobile','list'):btn('privacy','隐私','quiet sm','lock')}</div></div>
+${progress(p)}<section class="conversation" aria-label="聊天记录"><div class="thread">${p.log.length?'<div class="clock">本次项目对话</div>':''}${turns(p.log)}<div id="active">${!deckMode&&p.error?reply(hint(esc(p.error),'caution')):''}${activeCard(p)}</div>${done?turns(p.posts):''}${done&&p.busy?reply(esc(p.busy)):''}</div></section>${chatbar(p)}</div>${done?(deckMode?paper(p):isDraft(p)?drafts.contractPaper(p):contractPaper(p)):''}</section></main>`;
  const box=$('.conversation');if(position==='keep')box.scrollTop=was;else if(done&&(position==='report'||p.error)){const el=p.error?$('#active'):$('#report');box.scrollTop=el.getBoundingClientRect().top-box.getBoundingClientRect().top-(box.clientHeight>540?84:14)}
  else if(done&&(p.posts.length||p.busy))box.scrollTop=box.scrollHeight;
  else if(p.stage!=='start'||p.busy||p.error){const anchor=$('#active');box.scrollTop=Math.max(0,anchor.getBoundingClientRect().top-box.getBoundingClientRect().top-14)}
@@ -294,9 +405,10 @@ if(el&&pane)pane.scrollTop+=el.getBoundingClientRect().top-pane.getBoundingClien
 else if(warn)notify('没有找到对应原文，请核对副本。')
 }
 function jumpIn(p,guideMode=false){
- if(!guideMode&&p.stage==='report'&&!p.report)exampleReport(p);
+ if(!guideMode)session(p).active=p
+ if(!guideMode&&!isDraft(p)&&p.stage==='report'&&!p.report)exampleReport(p);
  clearTimeout(job);cur=p;selection=p.id||selection;isPhonePaper=false;screen='room';deckMode=guideMode;jobIndex=0;
- if(!guideMode&&p.stage==='mask'&&!p.doc&&!p.busy){
+ if(!guideMode&&!isDraft(p)&&p.stage==='mask'&&!p.doc&&!p.busy){
    p.stage='import';p.log=p.log.slice(0,2)
    p.file=p.masked=p.raw=p.company='';p.parts=p.ocrDraft=[]
    return liveAgent.sample(p)
@@ -418,16 +530,46 @@ async function handle(key){
  if(k==='settings'){
    const resume=$('#company')?'company':modal.open&&p?.question&&/确认(咨询|追问)内容/.test($('#modalTitle')?.textContent)?'question':''
    settings()
+   if(webDemo)return
    $('#settings').dataset.resume=resume
    return
  }
  if(k==='probe')return saveSettings(val);
  if(k==='wipeKeys')return wipe();
  if(k==='confirmexit'){
-   if(projects.some(x=>x.busy))return notify('请等正在处理的项目完成后再退出。');
+   if(projects.some(projectBusy))return notify('请等正在处理的项目完成后再退出。');
    await wipe();
  }
- if(k==='remove'&&projects.find(x=>x.id===n)?.busy)return notify('请等待该项目处理完成。');
+ if(k==='remove'&&projectBusy(projects.find(x=>x.id===n)))return notify('请等待该项目处理完成。');
+ if(!deckMode){
+   if(k==='openDraft'||k==='openReview')return selectTask(projects.find(x=>x.id===n),k==='openDraft'?'draft':'review')
+   if(p){
+     if(k==='tasks')return taskMenu(p)
+     if(k==='reference'){
+       if(!p.doc||projectBusy(p))return
+       if(modal.open)modal.close()
+       const d=taskOf(session(p).review,'draft')
+       const ref=[p.doc.raw,...(p.report?.issues||[]).map(it=>'核对项：'+it.title+'\n建议：'+it.revision)].join('\n\n')
+       if(!d.ref?.includes(ref))d.ref=[d.ref,ref].filter(Boolean).join('\n\n')
+       selectTask(p,'draft')
+       return drafts.form(d)
+     }
+     if(k==='toReview')return transferDraft(p)
+     if(['draft','review','consult'].includes(k))return selectTask(p,k)
+     if(isDraft(p)&&drafts.commands.has(k))return drafts.act(p,k,n)
+     if(p.task==='consult'&&k==='attach')return selectTask(p,'review')
+     if(k==='send'&&['start','consult'].includes(p.stage)){
+       const input=p.input.trim()
+       if(input.length<=2000&&!input.includes('\n')&&/^(?:请|帮我|给我|请帮我|我想|我需要|我要|想要|想)?(?:生成|起草|拟定|写|拟).{0,16}(合同|协议)/.test(input)){
+         if(session(p).draft?.stage==='report')return taskMenu(p)
+         return selectTask(p,'draft',input)
+       }
+       if(p.task==='consult'&&(/审查|帮我看|检查合同|审核|合同风险|审合同|上传合同|^示例合同|^甲方[（(：:]|\n.*第.{1,5}条/.test(input)||input.length>1200)){
+         return selectTask(p,'review',session(p).review.stage==='start'&&(input.length>1200||/^甲方[（(：:]|\n/.test(input))?input:'')
+       }
+     }
+   }
+ }
  if(!deckMode&&p&&liveAgent.actions.has(k))return liveAgent.act(p,k,val);
  if(k==='saveMask'){
   let v=$('#edited').value.trim();if(!v){$('#edited').focus();return}p.masked=v
@@ -440,18 +582,18 @@ async function handle(key){
  case 'close':return;
  case 'guide':return tour();
  case 'demo':return demo(val);
- case 'privacy':return showModal('原件和副本有什么区别？',`<div class="stack"><div><h3>你的电脑</h3>原件、扫描件、照片、企业与代称的对应关系只留在本机。</div><div><h3>确认后给 AI</h3>只用你核对过的副本和补充信息审查。核对引用时，只向第三方提供必要的法规检索词。</div><div><h3>企业核查需单独同意</h3>只向第三方提供当次同意核查的企业全称，不发送合同。</div>${hint('自动遮盖可能遗漏。提交前请逐字核对，导览和预览使用虚构示例。')}</div>`);
- case 'menu':return showModal('更多操作',`<div class="stack">${btn('home','我的项目','','grid')}${btn('archives','已归档','','archive')}${btn('privacy','隐私说明','','lock')}${p?btn('material','项目资料','','folder'):''}${deckMode?'':btn('settings','接口设置','','list')}${p?.stage==='report'?btn('details','审查条件','','list'):''}${btn('exit',deckMode?'退出导览':'退出并清除','','out')}</div>`);
+ case 'privacy':if(webDemo&&!deckMode)return settings();return showModal('原件和副本有什么区别？',`<div class="stack"><div><h3>你的电脑</h3>合同生成和 Word 导出在本机完成。原件、照片及代称对应关系只留在本机。</div><div><h3>确认后给 AI</h3>只用你核对过的副本和补充信息审查。核对引用时，只向第三方提供必要的法规检索词。</div><div><h3>企业核查需单独同意</h3>只向第三方提供当次同意核查的企业全称，不发送合同。</div>${hint('自动遮盖可能遗漏。提交前请逐字核对，导览和预览使用虚构示例。')}</div>`);
+ case 'menu':return showModal('更多操作',`<div class="stack">${btn('home','我的项目','','grid')}${btn('archives','已归档','','archive')}${btn('privacy','隐私说明','','lock')}${p?btn('material','项目资料','','folder'):''}${deckMode?'':btn('settings',settingsLabel,'','list')}${p?.stage==='report'?btn('details',isDraft(p)?'生成条件':'审查条件','','list'):''}${btn('exit',deckMode?'退出导览':'退出并清除','','out')}</div>`);
  case 'enter':return renderHome();
  case 'home':case 'archives':archived=k==='archives';filter='';return renderHome();
  case 'examples':if(!projects.length)resetDemo();else{for(let i=0;i<3;i++)if(!projects.some(x=>x.id===i+1))projects.push(seed(i+1,['滨江租房','工作室装修','二手相机交易'][i],i,['start','mask','report'][i]))}archived=false;filter='';return renderHome();
  case 'sample':{let source=projects.find(x=>x.id===n);return jumpIn(seed(0,source.name,source.type,'report'),true)}
- case 'select':if((selection===n||matchMedia('(max-width:760px)').matches)&&!archived)return jumpIn(projects.find(x=>x.id===n));selection=n;return refreshRows();
- case 'open':return jumpIn(projects.find(x=>x.id===n));
+ case 'select':if((selection===n||matchMedia('(max-width:760px)').matches)&&!archived)return jumpIn(currentTask(projects.find(x=>x.id===n)));selection=n;return refreshRows();
+ case 'open':return jumpIn(currentTask(projects.find(x=>x.id===n)));
  case 'create':return dialogCreate();
  case 'manage':return manage(n);
  case 'rename':return dialogCreate(projects.find(x=>x.id===n));
- case 'delete':return showModal('删除这个项目？',`<p>项目中的对话、文档和报告会一起移除。</p>${actionrow(btn('close','取消'),btn('remove:'+n,'确认删除','red'))}`);
+ case 'delete':return showModal('删除这个项目？',`<p>项目中的对话、草稿、文档和报告会一起移除。</p>${actionrow(btn('close','取消'),btn('remove:'+n,'确认删除','red'))}`);
  case 'remove':projects=projects.filter(x=>x.id!==n);return renderHome();
  case 'archive':case 'restore':projects.find(x=>x.id===n).archived=k==='archive';renderHome();notify(k==='restore'?'已恢复到我的项目':'已归档');return;
  case 'exit':return exitPrompt();
@@ -533,32 +675,34 @@ document.addEventListener('input',e=>{
  if(field.id==='ocr')cur.ocrDraft[cur.pageOrder[cur.pageIdx]]=field.value;
 });
 document.addEventListener('change',e=>{
- if(e.target.id==='consent'){$('[data-a="submitReview"]').disabled=!e.target.checked;return}
+ if(e.target.id==='consent'){$(isDraft(cur)?'[data-a="build"]':'[data-a="submitReview"]').disabled=!e.target.checked;return}
  if(e.target.dataset.check===undefined)return;
  const i=Number(e.target.dataset.check);cur.checked=e.target.checked?[...cur.checked,i].sort():cur.checked.filter(el=>el!==i);renderChat('keep')
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='msg'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(e.target.value.trim())$('#send').click()}});
 
+function refreshTask(p,position){
+ if(cur===p&&!deckMode)renderChat(position)
+ else if(!cur&&screen==='home'&&!deckMode&&$('#rows'))refreshRows()
+}
+const drafts=drafting({data,cn,choices,partyFromText,move,renderChat,copyText,here:p=>cur===p&&!deckMode,refresh:refreshTask})
 const liveAgent=agent({
   record, data, promptText, optList, stepTitle, partyFromText, move, renderChat,
   maskingCard, copyText, reviewSample:p=>samples[['lease','service','sale'][p.type]],
   here:p=>cur===p&&!deckMode,
-  refresh(p,position){
-    if(cur===p&&!deckMode)renderChat(position)
-    else if(!cur&&screen==='home'&&!deckMode&&$('#rows'))refreshRows()
-  }
+  refresh:refreshTask
 })
 $('#files').onchange=e=>{
  const files=Array.from(e.target.files)
  e.target.value=''
- if(files.length&&cur&&!deckMode)liveAgent.upload(cur,files)
+ if(files.length&&cur&&!deckMode)uploadFor(cur,files)
 }
 for(const kind of ['dragover','drop'])document.addEventListener(kind,e=>{
  if(!e.dataTransfer.types.includes('Files'))return
  e.preventDefault()
  if(kind!=='drop'||modal.open)return
  if(!cur||deckMode)return notify('请先进入自己的项目再添加合同。')
- if(!cur.busy)liveAgent.upload(cur,Array.from(e.dataTransfer.files))
+ if(!cur.busy)uploadFor(cur,Array.from(e.dataTransfer.files))
 })
 modal.addEventListener('close',()=>{
  if(modal.open)return
@@ -584,6 +728,7 @@ const initial=location.hash.slice(1)
 if(initial!=='welcome'&&initial!=='empty')resetDemo()
 renderHome()
 if(initial==='chat')jumpIn(projects[0])
+else if(initial==='draft'||initial==='review')selectTask(projects[0],initial)
 else if(routes.some(r=>r[0]===initial))demo(initial)
 try{await check()}catch(e){notify(e.message)}
 if(initial==='settings'&&!modal.open&&screen==='home')settings()
