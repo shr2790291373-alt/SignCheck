@@ -1,3 +1,4 @@
+import {webDemo} from './services.js'
 // Keep quote offsets in the same UTF-16 coordinate space as the local mask editor.
 export function originalRange(doc,quote,masked=false){
   if(!quote)return null
@@ -72,7 +73,7 @@ export function paper(p){
     <div class="row grow"><span class="primaryText">${ico('doc')}</span><b class="ell doctitle">${masked?'脱敏副本':'合同原文'}</b><span class="tiny compact">第 ${esc(p.version)} 版</span></div>
     <div class="row tight">${btn('switchDoc',masked?'看本机原文':'看脱敏副本','sm','eye')}${ib('smaller','缩小字号','less','zoom')}${ib('larger','增大字号','plus','zoom')}${btn('mobileChat','回到聊天','mobileonly sm tint','talk')}</div></div>
     <div class="paperscroll"><article class="paper" style="--sz:${Number(p.zoom)||16}px"><div class="copybody">${documentBody(p,masked)}</div>
-    <div class="docfoot">${masked?(p.report.example?'虚构示例副本':'已确认发送的审查副本'):esc(p.doc.file||'本机原文')+' · 请与原件核对'}</div></article></div></aside>`
+    <div class="docfoot">${masked?(p.report.local?'基础检查副本 · 未发送':p.report.example?'虚构示例副本':'已确认发送的审查副本'):esc(p.doc.file||'本机原文')+' · 请与原件核对'}</div></article></div></aside>`
 }
 
 function law(item){
@@ -96,7 +97,7 @@ function clauses(p){
     const sources=it.sources.map(n=>evidence[n]).filter(s=>s?.verified===true)
     return `<button type="button" class="riskhead" data-a="risk:${i}" aria-expanded="${active}">
       <span class="loc">${number||String(i+1).padStart(2,'0')}</span><span class="grow">${esc(it.title)}</span>
-      ${tag(p.report.example?'示例':esc(it.severity)+'风险',it.severity==='高'?'wait':'')}${ico(active?'up':'down',14)}</button>
+      ${tag(p.report.local?'待核对':p.report.example?'示例':esc(it.severity)+'风险',it.severity==='高'?'wait':'')}${ico(active?'up':'down',14)}</button>
       ${active?`<div class="risktext"><blockquote>${esc(it.quote)}</blockquote>
         <p><b>对你的影响　</b>${esc(it.impact)}</p>
         <div class="revision"><div class="between"><b class="primaryText">建议改成</b><button type="button" class="link" data-a="copyfix:${i}">${ico('copy',13)}复制</button></div><p>${esc(it.revision)}</p></div>
@@ -111,6 +112,7 @@ function clauses(p){
 }
 
 export function company(p){
+  if(webDemo)return hint('在线版不查询企业。需要核查时，请在本机完整版单独配置并授权。')
   const c=p.companyResult??(typeof p.company==='object'?p.company:null)
   if(!c)return `<h3>尚无企业核查结果</h3><p>如需核查签约主体，请核对企业登记全称，并单独授权企查查查询。查询结果不会发给 DeepSeek。</p>
     ${btn('authorize','授权查询企业','sm sp','seal')}`
@@ -130,8 +132,8 @@ function checklist(p){
 }
 
 export function report(p){
-  const title=p.report.example?'合同审查报告 · 示例':p.version>1?'修改稿复核':'合同审查报告'
-  const tabs=['条款审查','企业风险','协商清单'].map((label,i)=>
+  const title=p.report.local?'基础检查 · 未调用 AI':p.report.example?'合同审查报告 · 示例':p.version>1?'修改稿复核':'合同审查报告'
+  const tabs=['条款审查','企业风险','协商清单'].map((label,i)=>webDemo&&i===1?'':
     `<button type="button" data-a="tab:${i}" class="${p.tab===i?'on':''}" aria-pressed="${p.tab===i}">${label}</button>`).join('')
   const body=`<div class="reportbox"><div class="report-top"><div class="between"><h3>${title}</h3>${tag('第 '+esc(p.version)+' 版')}</div>
     <div class="rtabs">${tabs}</div></div><div class="rbody">${[clauses,company,checklist][p.tab](p)}</div></div>`

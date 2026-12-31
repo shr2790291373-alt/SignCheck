@@ -24,3 +24,15 @@ blockquote{border-left:3px solid #7498e1;background:#f0f5ff;color:#32548a;paddin
 .card .excerpt{overflow-wrap:anywhere}
 
 @media(max-width:395px){.roomhead .actions .quiet.square{display:inline-flex}}
+
+/* Both tasks live in the selected project, with its existing progress rail. */
+.task-pair,.project-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.task-pair .btn{padding-inline:4px;font-size:13px;gap:6px;min-height:38px}
+.project-links{margin-top:12px}
+.project-links .btn{padding-inline:0;gap:5px}
+.project-links .btn:only-child{grid-column:1/-1}
+.task-pair .tint{border:1px solid #d5e1fc}
+.task-pair .tint:hover,.inputwrap .pills [data-a=toReview]{color:white;background:var(--blue);border-color:var(--blue)}
+.inputwrap .pills [data-a=toReview]:hover{background:#214cb5}
+@media(max-width:1100px){.project-links .btn svg{display:none}}
+@media(max-width:395px){.chatmeta .row [data-a=draft] svg{display:none}}

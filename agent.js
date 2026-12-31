@@ -1,11 +1,12 @@
 import {company as companyDetails} from './report.js'
-import {request,status,localCopy} from './services.js'
+import {basicReview} from './basic-review.mjs'
+import {webDemo,request,status,localCopy} from './services.js'
 import {readMaterials,scanMaterial} from './material.js'
 
 // All tools return to the current project. Only explicit consent actions below
 // can use the three business routes. Keep the raw text and offsets in this tab.
 const companies=doc=>[...new Set(doc.spans.filter(s=>s.k==='企').map(s=>doc.raw.slice(s.start,s.end)))]
-const account=()=>btn('settings','填写 DeepSeek 凭证','pri','list')
+const account=()=>btn('settings',webDemo?'查看体验说明':'填写 DeepSeek 凭证','pri','list')
 function containsCredential(text){
   return /(?:\bsk-[A-Za-z0-9_-]{16,}|\bBearer\s+[a-z0-9._\-~+/=]{10,}|\b(?:mcpServers|DEEPSEEK_API_KEY|QCC_API_KEY|PKULAW_TOKEN|api[_-]?key)["']?\s*[:=]\s*["'{a-z0-9_-])/i.test(text)
 }
@@ -23,8 +24,8 @@ function download(title,text){
 }
 function exportReport(p){
   const r=p.report
-  const blocks=['签前 · 合同审查报告',r.example?'虚构的示例报告，未调用模型。':'本报告由 '+r.model+' 生成，仅供参考。',r.summary,...r.issues.map((item,i)=>
-   [i+1+'. '+item.title+(r.example?'（示例）':'（'+item.severity+'风险）'),'副本引文　'+item.quote,'对你的影响　'+item.impact,'建议修改　'+item.revision,'协商话术　'+item.talk,
+  const blocks=['签前 · 合同审查报告',r.local?r.message:r.example?'虚构的示例报告，未调用模型。':'本报告由 '+r.model+' 生成，仅供参考。',r.summary,...r.issues.map((item,i)=>
+   [i+1+'. '+item.title+(r.example?'（示例）':r.local?'（核对项）':'（'+item.severity+'风险）'),'副本引文　'+item.quote,'对你的影响　'+item.impact,'建议修改　'+item.revision,'协商话术　'+item.talk,
    '依据　'+(item.sources.map(j=>r.evidence[j].title+r.evidence[j].article).join('、')||'待核实')].join('\n')),
    r.message,...r.evidence.map(s=>[s.title,s.article,s.verified?'原文已核对':'待核实',s.status,s.text,s.source,s.url].join(' ')),
    ...p.history.map(row=>row.question+'\n'+row.answer)]
@@ -45,29 +46,35 @@ function maskCard(p){
   if(d.fallback)notes.push('模型未完成，仅用了基础规则。请重点核对姓名和企业。')
   if(!d.spans.length)notes.push('这份副本与原文相同。请确认没有需要遮盖的信息。')
   if(d.alerts.length)notes.push('请复核　'+d.alerts.join('、'))
-  return `<div class="card compactcard"><div class="between wrap"><div class="row tight"><b>${esc(d.file)}</b>${tag('尚未发送','wait')}</div>${btn('original','对照原文','sm','eye')}</div>
+  return `<div class="card compactcard"><div class="between wrap"><div class="row tight"><b>${esc(d.file)}</b>${tag(webDemo?'仅在浏览器':'尚未发送','wait')}</div>${btn('original','对照原文','sm','eye')}</div>
     ${pdf?`<div class="between wrap sp"><small class="pdf-info">${stats}</small>${btn('expandCopy','展开全文','quiet sm','down','aria-expanded="false" aria-controls="maskedPreview"')}</div>`:''}
     <div class="excerpt sp" id="maskedPreview" tabindex="0" style="max-height:clamp(100px,15vh,150px);overflow:auto">${marked(d.text)}</div>
     <div class="row wrap sp">${btn('editmask','查看并修改完整副本','sm','pen')}${btn('undoMask','恢复自动遮盖','quiet sm','redo')}</div>
     ${notes.length?hint(esc(notes.join('　')),'caution'):hint('请逐字检查姓名、手机号和企业名。可保留审查需要的金额与日期。')}
-    ${actionrow(btn('approve','核对完成，继续','pri','check'),btn('abort','取消发送','quiet'))}</div>`
+    ${actionrow(btn('approve','核对完成，继续','pri','check'),btn('abort',webDemo?'更换材料':'取消发送','quiet'))}</div>`
 }
 
 function reviewCard(p){
+  if(webDemo)return `<div class="card compactcard"><div class="between wrap"><b>${esc(p.file)}</b>${btn('revisit','返回核对','quiet sm','pen')}</div>
+    <p>当前立场　${esc(p.role)}　 /　 优先关注　${esc(p.focus)}</p>
+    <details><summary>查看核对过的副本</summary>${textPanel(p.doc.text)}</details>
+    ${hint('仅按副本中的关键词和待确认标记列出核对点，不分析口头承诺或判断合同效力。')}
+    ${actionrow(btn('basicReview','开始基础检查','pri','seal'),btn('requirements','调整需求','quiet'))}</div>`
+
   return `<div class="card compactcard"><div class="between wrap"><b>${esc(p.file)}</b>${btn('revisit','返回核对','quiet sm','pen')}</div>
   <div class="excerpt sp">审查立场　${esc(p.role)}<br>优先关注　${marked(p.focus)}<br>补充约定　${marked(p.note||'未补充')}</div>
   ${p.companyResult?`<details class="sp"><summary>查看本次企业核查结果 · 不随合同发送</summary>${companyDetails(p)}</details>`:''}
   <details class="sp"><summary>查看将要发送的完整副本</summary>${textPanel(p.doc.text)}</details>
   <p class="tiny">确认后把上面的副本和审查需求交给 DeepSeek。已配置的法律检索服务只接收法规检索词。调用可能产生费用。</p>
   ${ready()?`<label class="consent"><input type="checkbox" id="consent">我已核对副本和补充信息，同意本次审查。</label>`:''}
-  ${actionrow(ready()?btn('submitReview','确认并发送脱敏副本','pri','send','disabled'):account(),btn('requirements','修改需求','quiet'))}</div>`
+  ${actionrow(ready()?btn('submitReview','确认并发送脱敏副本','pri','send','disabled'):account(),btn('requirements','修改需求','quiet'),btn('basicReview','仅在本机基础检查','quiet'))}</div>`
 }
 
 function adjust(p,done){
   const frame=document.createElement('iframe')
   frame.title='核对脱敏副本'
   frame.className='editor'
-  frame.src='/mask.html'
+  frame.src='./mask.html'
   frame.onload=()=>{
     const mount=frame.contentWindow.mountEditor
     if(!mount){modal.close();return notify('无法加载本机脱敏工具。')}
@@ -138,7 +145,7 @@ export function agent({record,data,promptText,optList,stepTitle,partyFromText,mo
     const known=p.doc?{}:p.known
     const base=record(id,name,type)
     Object.assign(p,base,{consults,archived,log,versions,version,known,file,
-      companyResult:null,report:null,confirmed:null,doc:null,auto:null,role:'',focus:'',note:'',
+      sourceVersion:null,companyResult:null,report:null,confirmed:null,doc:null,auto:null,role:'',focus:'',note:'',
       ocrDraft:[],pageOrder:[],parts:[],pageIdx:0,warnings:[],badRead:false,pdf:null})
     p.log.push(['user',file])
   }
@@ -147,12 +154,18 @@ export function agent({record,data,promptText,optList,stepTitle,partyFromText,mo
     p.verified='';p.company=companies(doc)[0]||''
     p.stage='mask';p.confirmed=null;p.input='';p.error=''
   }
-  function scan(p,raw,file,warnings=[],corrected=false){
+  function scan(p,raw,file,warnings=[],corrected=false,sourceVersion=null){
     if(p.busy)return
     p.scanning=true;p.reading=file
     return work(p,'正在生成本机脱敏副本…',async(progress,signal)=>{
       const doc=await scanMaterial(raw,file,warnings,progress,signal)
-      if(!corrected)stageDocument(p,file)
+      if(!corrected){
+        stageDocument(p,file)
+        if(sourceVersion){
+          p.sourceVersion=sourceVersion
+          p.known={}
+        }
+      }
       else p.log.push(['user','已校对文字和页序。'])
       setCopy(p,doc);p.auto=doc
     },true)
@@ -184,6 +197,7 @@ export function agent({record,data,promptText,optList,stepTitle,partyFromText,mo
     ${btn('copyView','查看本次脱敏副本','full','seal')+btn('copyFile','保存脱敏副本','full sp','doc')}`:'<p>尚未生成合同副本。</p>'}
     ${p.report?btn('backReport','回到审查报告','full sp tint','doc')+btn('details','审查条件','full sp','list')+btn('save','保存报告','full sp','doc'):''}
     ${p.versions.map((v,i)=>btn('switch:'+i,'查看第 '+v.version+' 版 · '+esc(v.file),'full sp','clock')).join('')}
+    ${btn('tasks','切换任务','full sp','grid')}
     ${btn('attach',p.file?'添加修改稿':'添加合同','full sp','clip')}`)
   }
 
@@ -191,6 +205,7 @@ export function agent({record,data,promptText,optList,stepTitle,partyFromText,mo
   function nextStep(p,after){
     if(after==='role'&&p.known?.role){p.role=p.known.role;after='focus'}
     if(after==='focus'&&p.known?.focus){p.focus=p.known.focus;after='note'}
+    if(webDemo&&['note','company'].includes(after))return 'confirm'
     if(after==='note'&&p.known?.note){p.note=p.known.note;after='company'}
     if(after==='company'&&(!p.company||p.companyResult))after='confirm'
     return after
@@ -220,6 +235,7 @@ export function agent({record,data,promptText,optList,stepTitle,partyFromText,mo
     move(safe,nextStep(p,'company'))
   }
   async function question(p,s){
+    if(webDemo||p.report?.local)return notify('基础检查不支持 AI 追问，请使用本机版的模型审查。')
     if(s.length>1200)return notify('请把问题缩短到 1200 字以内。')
     p.input=s
     let safe
@@ -348,12 +364,20 @@ export function agent({record,data,promptText,optList,stepTitle,partyFromText,mo
       p.log.push(['status','已核对脱敏副本，尚未发送'])
       move('我已核对，使用这份副本。',nextStep(p,'role'),false)
     },
-    abort:p=>{Object.assign(p,{doc:null,auto:null,masked:'',raw:'',file:'',verified:'',known:{},ocrDraft:[],parts:[],company:''});move('取消发送，重新选择材料。','import',false)},
+    abort:p=>{Object.assign(p,{doc:null,auto:null,masked:'',raw:'',file:'',verified:'',known:{},ocrDraft:[],parts:[],company:'',sourceVersion:null});move('取消发送，重新选择材料。','import',false)},
     revisit:p=>{p.verified='';p.known={role:p.role,focus:p.focus,note:p.note};move('我再检查一下副本。','mask',false)},
     requirements:p=>{p.known={};p.role=p.note=p.focus='';move('我想调整审查需求。','role',false)},
     skipco:p=>move('跳过企业核查。','confirm'),
     permit:companyConsent,authorize:companyConsent,
     company:(p,_,name)=>company(p,name),
+    basicReview:p=>{
+      if(p.stage!=='confirm'||!p.doc||p.verified!==p.doc.text)return
+      const result=basicReview(p.verified,p.focus)
+      Object.assign(p,{report:result,confirmed:null,stage:'report',issue:0,tab:0,mode:'local',
+        checked:result.issues.map((_,i)=>i),input:'',when:'刚刚'})
+      p.log.push(['status','已在浏览器完成基础检查，未发送材料'])
+      renderChat('report')
+    },
     submitReview:submit,
     send:p=>talk(p,p.input),say:(p,val)=>talk(p,optList(p)[Number(val)]),
     asksoft:p=>question(p,'请把第 '+(p.issue+1)+' 项协商建议改得委婉一些，保留原条件。'),
@@ -387,6 +411,9 @@ export function agent({record,data,promptText,optList,stepTitle,partyFromText,mo
     if(kind==='question'&&p.question&&ready())previewQuestion(p,p.question)
     if(kind==='company'&&status.configured.QCC_API_KEY)companyConsent(p)
   }
-  return {card,upload,sample,talk,act,resume,actions:new Set(Object.keys(commands))}
+  function scanDraft(p,text,version){
+    return scan(p,text,'合同草稿 · 第 '+version+' 版',[],false,version)
+  }
+  return {card,upload,sample,talk,act,resume,scanDraft,actions:new Set(Object.keys(commands))}
 }
 

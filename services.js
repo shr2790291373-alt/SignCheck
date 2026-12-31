@@ -1,5 +1,7 @@
 import {credential,modelName} from './credentials.mjs'
 // Only this module outside the local editor is allowed to submit to the review gateway.
+// Public demos have no gateway. Do not collect credentials or POST any data.
+export const webDemo=!['127.0.0.1','localhost','[::1]'].includes(location.hostname)
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
 let id=newId()
 try{
@@ -13,6 +15,7 @@ export const services=[
 ]
 export let status={configured:{},model:'deepseek-flash'}
 export async function request(route,data={}){
+  if(webDemo)throw Error("在线体验版仅在浏览器内处理，未连接外部服务。")
   let response
   try{
     response=await fetch('/api/'+route,{method:'POST',credentials:'omit',mode:'same-origin',
@@ -25,8 +28,9 @@ export async function request(route,data={}){
     throw e.usable?e:new Error('本机服务未连接。请双击「打开签前工作台」重新启动。')
   }
 }
-export async function check(){status=await request('status')}
+export async function check(){if(webDemo)return;status=await request('status')}
 export function settings(feedback=''){
+  if(webDemo)return showModal('在线体验说明',`<h3>在当前浏览器体验</h3><p>生成和修改合同、导出 Word、核对脱敏副本和基础检查均在浏览器中完成。建议使用虚构示例，刷新前请先导出。</p><p>在线体验版不接收密钥，不提供 AI 审查、咨询和企业核查。需要这些功能时，可下载完整项目，在自己的电脑上启动并配置接口。</p><a href="https://github.com/shr2790291373-alt/SignCheck" target="_blank" rel="noopener noreferrer">查看完整项目与安装说明 ↗</a>`)
   const markup=services.map(([key,name,desc,code,url],i)=>`<section class="service">
     <div class="between"><div><strong>${name}</strong>　${status.configured[key]?tag('已填写','done'):tag(i?'未填写 · 可选':'待填写','wait')}</div>
     <a href="${url}" target="_blank" rel="noopener noreferrer">前往平台 ↗</a></div>
@@ -131,6 +135,7 @@ export async function saveSettings(probe){
 }
 
 export async function wipe(){
+  if(webDemo)return
   status=await request('clear')
   settings('已清除临时配置。环境变量中的配置不受影响。')
 }
