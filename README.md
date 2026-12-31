@@ -1,6 +1,21 @@
-# 签前 SignCheck
+# 签前 SignCheck · 合同生成与审查
 
-签前是一款在本机运行的合同审查工作台。每件签约事项对应一个项目。你可以先向签小查提问，也可以添加合同，核对脱敏副本，再结合自己的立场和关注点进行审查。报告左侧可以继续追问，右侧可以定位合同原文。
+**[打开在线体验版](https://shr2790291373-alt.github.io/SignCheck/index.html)**　·　[GitHub 项目](https://github.com/shr2790291373-alt/SignCheck)　·　[下载完整项目](https://github.com/shr2790291373-alt/SignCheck/archive/refs/heads/main.zip)
+
+在同一个项目里起草合同、逐条修改、核对风险和导出 Word。已有合同也可以直接导入审查。
+
+## 在线体验
+
+无需安装，也无需登录。打开上方链接，选择「滨江租房」，试试下面两条路径。
+
+- **生成合同** → 使用示例约定 → 核对完成，继续 → 选择立场 → 勾选确认 → 确认生成合同。点选条款可以修改并另存新版，点「导出 Word」下载当前草稿。
+- **审查合同** → 使用示例合同 → 核对脱敏副本 → 选择立场和关注点 → 开始基础检查。已有草稿时，直接点「审查这份草稿」，无需重新上传。
+
+在线版在浏览器内使用模板起草，按关键词与待确认标记列出核对点。它不收集密钥，不调用 AI 或企业查询。请优先使用虚构示例，检查结果仅供参考。**刷新或关闭页面会清空项目，请先导出草稿和报告。**
+
+## 本机完整版
+
+本机版保留在线版的起草和基础检查功能。配置自己的接口后，可在签小查对话中使用 AI 咨询、审查和追问，也可以按需检索法律依据、核查企业。
 
 ## 在 Mac 上开始
 
@@ -22,6 +37,7 @@ python3 server.py
 
 | 操作 | 处理位置 | 使用条件 |
 | --- | --- | --- |
+| 模板起草、修改、导出 Word、基础检查 | 当前浏览器 | 无需密钥 |
 | 读取 PDF、Word、TXT、照片，识别和调整脱敏范围 | 当前浏览器 | 无需密钥 |
 | 咨询、审查、追问 | DeepSeek | 先核对将要发送的内容并确认 |
 | 检索法规、核查引用 | 企查查 MCP，按需使用北大法宝 MCP | 配置相应接口后，在审查中按需检索 |
@@ -43,4 +59,4 @@ python3 -B -m unittest discover -s tests
 node --test tests/credentials.mjs tests/j-guard.mjs tests/pdf-layout.mjs
 ```
 
-第三方组件及许可见[脱敏模型](dist/engine/NOTICE.txt)、[文件识别](dist/reader/NOTICE.txt)和[选区处理逻辑](dist/engine/LICENSE-legal-anonymizer.txt)。
+第三方组件及许可见 [Word 导出](dist/word-LICENSE.txt)、[脱敏模型](dist/engine/NOTICE.txt)、[文件识别](dist/reader/NOTICE.txt)和[选区处理逻辑](dist/engine/LICENSE-legal-anonymizer.txt)。
