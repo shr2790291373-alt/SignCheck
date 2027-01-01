@@ -671,9 +671,9 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 #reader,#dock,.ui-count,.ui-hint{display:none}
 @media screen{
  html,body{background:#0b0a08}
- html.reading,html.reading body{height:auto;overflow:visible}
+
  html.reading{scroll-padding-top:84px;scrollbar-color:#796242 #100f0b}
- .reading #reader{display:block}
+
  .reading :is(.stage,.ui-bar,#notes-drawer){display:none}
  .presenting:not(.reading) #dock{display:flex}
  .presenting .stage{top:calc(50% - 24px)}
@@ -849,21 +849,130 @@ summary:hover,details[open]{background:#c8a4680a}
 }
 #dock #prev,#dock #next{font-size:18px}
 #reader .chapter a:hover{text-decoration:underline}
+:root{--rail:64px}
+#mobileText,#cover{display:none}
+#tryCase{position:absolute;top:126px;right:373px;border-radius:32px;background:#302418;color:#ffedcd;font-size:22px;padding:12px 24px}
+#marketTable .take20{line-height:1.55;padding:17px 22px;font-size:23px;text-wrap:pretty}
+@media screen{
+ html.presenting,html.presenting body{overflow:hidden;overscroll-behavior:none;height:100dvh}
+ .presenting #reader{display:contents}
+ .presenting .stage{top:calc((100dvh - var(--rail))/2)}
+ .onCover .stage{visibility:hidden;pointer-events:none}
+ .onCover .stage .slide{visibility:hidden!important}
+ .onCover #cover{display:flex;position:fixed;inset:12px 12px var(--rail);height:auto;min-height:0;max-height:none;border-radius:22px}
+ #reader .hero-text{margin-top:2vh}
+ #reader h1{font-size:min(11.6vw,18vh);margin:2.2vh 0 .9vh}
+ .actions #openIndex{height:52px;padding:0 24px;border:1px solid #f5ead875;border-radius:28px;background:#120b065e;font-size:15px}
+ #reader .actions #openIndex:hover{background:#f5ead822}
+ #switch{border:none}
+ .presenting:not(.reading) #dock{display:grid;grid-template-columns:1fr auto 1fr;padding:0 2.2vw;bottom:2px;height:calc(var(--rail) - 3px);font-size:14px;background:#0b0a08;gap:8px}
+ #dock>div{display:flex;gap:9px;align-items:center}
+ #dock>div:last-child{justify-content:end}
+ #dock button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 13px}
+ #dock #prev,#dock #next{border:1px solid #ceaf793f;border-radius:40px;font:23px/1 var(--sans);padding:0 17px 3px}
+ #dock .pager span{font-size:14px;padding-top:3px}
+ #dock #next:not(:disabled){background:#ebd5b2;color:#241707}
+ #dock #next:not(:disabled):hover{background:#fff4de}
+ #dock #num{font:13px var(--mono);letter-spacing:.04em}
+ #notes-drawer{bottom:calc(var(--rail) + 6px)}
+ .ui-bar i{background:var(--gold)}
+ #reader dialog{position:fixed;margin:auto;width:min(780px,92vw);background:#171410;color:#eee4d3;border:1px solid #a984515c;padding:28px 34px;border-radius:20px;max-height:95dvh;box-shadow:0 20px 68px #0006}
+ #reader dialog::backdrop{background:#090703af;backdrop-filter:blur(8px)}
+ .cap,#flip{display:flex;align-items:center;justify-content:space-between}
+ .cap h2,#excerpt h3{font:500 30px/1.4 var(--serif)}
+ #reader .dismiss{font-size:26px;width:38px;height:38px;border:1px solid var(--rule);border-radius:50%;line-height:1}
+ #toc{display:grid;grid-template-rows:repeat(10,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:0 24px;margin-top:20px}
+ #toc button{display:flex;align-items:center;text-align:left;border-top:1px solid var(--rule);padding:0 12px;gap:18px;height:clamp(30px,6.8dvh,54px);font-size:15px}
+ #toc button span,#step{font:13px var(--mono);color:var(--gold)}
+ #toc button:hover,#toc [aria-current]{background:#f7cf8c16;color:var(--gold)}
+ #flip{border-top:1px solid var(--rule);margin-top:22px;padding-top:15px;font-size:14px}
+ #flip button:disabled{opacity:.32}
+ #excerpt h3{color:var(--gold);margin:12px 0 20px}
+ #excerpt p{margin:12px 0;line-height:1.85}
+ #excerpt a,#excerpt .enlarge{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+ #reader #light{width:min(95vw,140vh);padding:0}
+ #reader .example{background:#251f16}
+ #reader .example button{color:var(--cream)}
+ #reader .example button[aria-pressed=true]{color:#241b10}
+ @media(max-width:930px){
+ #dock #printBtn,#dock #grid{display:none}
+ .presenting:not(.reading) #dock{padding:0 1vw}
+ #dock button{padding:0 7px}
+ #dock>div{gap:4px}
+ }
+ @media(max-width:720px){
+ :root{--rail:56px}
+ .onCover #cover{inset:7px 7px var(--rail)}
+ #reader h1{font-size:18vw}
+ #reader .hero-text{padding-bottom:68px}
+ .actions #openIndex{font-size:13px;padding:0 13px;height:41px}
+ #dock .pager span,#dock svg{display:none}
+ #dock #prev,#dock #next{font-size:26px;padding:0;width:34px;height:34px;justify-content:center}
+ .presenting:not(.reading) #dock{font-size:12px;padding:0 7px;gap:0}
+ #dock button{padding:0 4px}
+ #dock #num{font-size:11px;padding:0 3px}
+ #reader dialog{width:95vw;padding:16px 14px;font-size:14px}
+ #reader .cap h2,#excerpt h3{font-size:23px}
+ #toc{gap:0 5px;margin-top:12px}
+ #toc button{font-size:12px;gap:4px;padding:0 2px;height:clamp(30px,6dvh,48px)}
+ #toc button span{font-size:10px}
+ }
+ @media(max-width:760px) and (max-aspect-ratio:4/5){
+ .presenting body:not(.is-overview):not(.onCover) .stage{top:calc(28.125vw + 10px)}
+ body:not(.is-overview):not(.onCover) #mobileText{display:block;position:fixed;inset:calc(56.25vw + 28px) 6vw calc(var(--rail) + 8px);color:#e2d7c6;line-height:1.7}
+ #mobileText small{color:var(--gold);font:12px var(--mono);letter-spacing:2px}
+ #mobileText h2{color:var(--cream);margin:8px 0 16px;font:500 26px/1.4 var(--serif)}
+ }
+ @media(max-height:580px){
+ :root{--rail:46px}
+ #reader h1{font-size:min(10vw,15vh)}
+ #reader .hero-text{margin:4vh 0 0 6%;padding:0;align-self:center}
+ #reader .mast{top:10px}
+ #reader .hero-foot,#reader .eyebrow{display:none}
+ #reader .hero-text h2{font-size:min(5vh,4vw)}
+ #reader .hero-text p{font-size:13px;margin:3px 0}
+ #reader .actions{margin-top:14px}
+ #reader .actions a,.actions #openIndex{height:38px}
+ #reader .actions span{height:30px;width:30px}
+ #reader .mast nav{display:none}
+ #toc{grid-template-rows:repeat(5,1fr);gap:0 6px;margin-top:10px}
+ #toc button{font-size:12px;gap:5px;padding:0 3px}
+ #reader dialog{padding:12px}
+ }
+}
+@media print{dialog,#mobileText,#reader,#tryCase{display:none!important}}
+@media screen and (max-width:440px){
+ #reader .actions{gap:5px;flex-wrap:nowrap}
+ #reader .actions>*{font-size:12px;white-space:nowrap;padding:0 9px}
+ #reader .actions a:first-child{padding-right:4px}
+ #reader .actions a:last-child{padding:0 3px}
+ #reader .hero-text{width:94%;margin-left:4%}
+ #reader .actions span{margin-left:4px;width:25px;height:25px}
+}
+@media screen and (max-width:440px) and (max-height:620px){
+ #reader .hero-text{align-self:flex-end;padding-bottom:36px}
+ #reader h1{font-size:15vw}
+ #reader .hero-text h2{font-size:5.8vw}
+}
 </style>
-</head>
+<noscript><style>
+@media screen{
+ html:not(.presenting),html:not(.presenting) body{height:100%;overflow:hidden}
+ html:not(.presenting) .stage{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;zoom:1;width:100vw;height:100dvh;align-items:center}
+ html:not(.presenting) .slide{flex:none;scroll-snap-align:center;scroll-snap-stop:always;margin:0;zoom:min(calc(100vw / 1920px),calc(100dvh / 1080px))}
+}
+</style></noscript></head>
 <body>
 <main id="reader">
 <header id="cover">
-<div class="mast"><a class="brand" href="#cover"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3v25m-7 0h14M3 9l13-3 13 3M7 9 2 21a7 7 0 0 0 10 0L7 9Zm18 0-5 12a7 7 0 0 0 10 0L25 9ZM2 21h10m8 0h10"/></svg>SignCheck</a><nav><a href="#summary"><i>§</i>评审摘要</a><a href="#competition"><i>02</i>竞品分析</a><a href="#solution"><i>03</i>产品方案</a><a href="#demo"><i>05</i>产品演示</a><a href="#evaluation"><i>06</i>评测验收</a></nav><button class="export" data-print>⇩　导出报告</button></div>
+<div class="mast"><a class="brand" href="#cover"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3v25m-7 0h14M3 9l13-3 13 3M7 9 2 21a7 7 0 0 0 10 0L7 9Zm18 0-5 12a7 7 0 0 0 10 0L25 9ZM2 21h10m8 0h10"/></svg>SignCheck</a><nav><a href="#summary"><i>§</i>用户场景</a><a href="#competition"><i>02</i>竞品分析</a><a href="#solution"><i>03</i>产品方案</a><a href="#demo"><i>05</i>产品演示</a><a href="#evaluation"><i>06</i>评测验收</a></nav><button class="export" data-print>⇩　导出报告</button></div>
 <div class="hero-text"><div class="eyebrow">产品立项提案　 /　 PROJECT PROPOSAL</div>
 <h1>签前 <em>SignCheck</em></h1><h2>合同审查与起草 AI 工作台</h2>
 <p>让出合同的人省时少漏项，让签合同的人看懂敢谈。</p>
-<div class="actions"><a href="#summary">阅读提案 <span>↓</span></a><a href="#1">开始汇报　▷</a><a href="#demo">产品演示 ↗</a></div></div>
-<div class="hero-foot"><span>中国大陆　 /　 PC 网页端　 ·　 20 分钟汇报</span><div><span id="scene">权利与义务</span>　<button id="switch" aria-label="切换封面插图">01　 ───　 02　 →</button></div></div>
+<div class="actions"><a href="#2">开始汇报 <span>→</span></a><button id="openIndex">查看目录</button><a href="#demo">产品演示 ↗</a></div></div>
+<div class="hero-foot"><span>中国大陆　 /　 PC 网页端　 ·　 20 分钟汇报</span><button id="switch" title="切换封面插图">切换封面　⇄</button></div>
 </header>
-<div id="report"><aside><a class="brand" href="#cover"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3v25m-7 0h14M3 9l13-3 13 3M7 9 2 21a7 7 0 0 0 10 0L7 9Zm18 0-5 12a7 7 0 0 0 10 0L25 9ZM2 21h10m8 0h10"/></svg>SignCheck</a><small>提案目录　 /　 INDEX</small><nav><a href="#summary"><i>§</i>评审摘要</a><a href="#needs"><i>01</i>用户场景</a><a href="#competition"><i>02</i>竞品分析</a><a href="#solution"><i>03</i>产品方案</a><a href="#agent"><i>04</i>技术与隐私</a><a href="#demo"><i>05</i>产品演示</a><a href="#evaluation"><i>06</i>评测验收</a><a href="#plan"><i>07</i>下一步</a><a href="#sources"><i>※</i>资料来源</a></nav><a href="#cover" class="to-top">↑　返回封面</a></aside>
-<div id="pages"><div id="tools"><button id="indexBtn" aria-expanded="false">☰　目录</button><span id="where">评审摘要</span><button id="expand">展开全部</button><a href="#1">开始汇报　▷</a><button data-print>导出 PDF</button></div>
-<nav id="smallIndex" hidden><a href="#summary"><i>§</i>评审摘要</a><a href="#needs"><i>01</i>用户场景</a><a href="#competition"><i>02</i>竞品分析</a><a href="#solution"><i>03</i>产品方案</a><a href="#agent"><i>04</i>技术与隐私</a><a href="#demo"><i>05</i>产品演示</a><a href="#evaluation"><i>06</i>评测验收</a><a href="#plan"><i>07</i>下一步</a><a href="#sources"><i>※</i>资料来源</a><a href="#cover">↑　返回封面</a></nav><section id="summary" class="chapter"><div class="chapter-head"><small>SIGNCHECK　 /　 EXECUTIVE SUMMARY</small><h2>评审摘要</h2><a class="jump" href="#2">放映第 02 页　↗</a></div><p class="lead">建议先用一份租约验证，普通人能否独立完成起草、改稿和签前复核。</p><details><summary><strong>核心用户</strong><span>房东要写清楚，租客要看懂，双方要能确认改了什么。</span></summary><p>先用押金、月租和退还时间测试租赁流程。公司 HR 也有模板复用需求，劳动合同专项后续验证。</p></details><details><summary><strong>产品方案</strong><span>由签小查在同一个项目里处理起草、改稿和审查。</span></summary><p>同一份合同可以从模板起草，也可以直接导入。改稿后保留旧版，用户对照检查再导出。</p></details><details><summary><strong>竞争重点</strong><span>把谈好的条件逐项对回最终合同。</span></summary><p>风险提示和版本比对都已有可用工具。我们要验证用户能否找出漏改、误改和新增加的前提。当前仍需人工对照。</p></details><details><summary><strong>架构选择</strong><span>单 Agent + Skill，签小查按任务调用相应技能。</span></summary><p>模型识别问题、生成建议，程序控制授权并检查引文。公开演示使用基础规则。</p></details><details><summary><strong>立项请求</strong><span>4 名核心成员投入 4 周，另请法律顾问复核 2 人日。</span></summary><p>先完成改稿与隐私测试，再做用户对照。出现未经授权的发送或擅改关键条件就暂停试用。</p></details></section><section id="needs" class="chapter"><div class="chapter-head"><small>01　 /　 USER NEEDS</small><h2>用户场景</h2><a class="jump" href="#3">放映第 03 页　↗</a></div><p class="lead">同样是签合同，起草方担心漏掉条件，签约方担心承诺没写进去。</p><details><summary><strong>公司 HR</strong><span>复用入职模板时，旧姓名、日期或试用期容易留在新合同里。</span></summary><p>把人员和岗位信息做成一次填写、逐处核对的字段。劳动合同专项仍在规划。 <a class="jump" href="#3">查看 HR 案例　↗</a></p></details><details><summary><strong>房东</strong><span>续租改了押金，月租恰好也是 3,500 元，直接替换可能两处都改。</span></summary><p>选中押金所在的条款单独改，保留旧稿，再检查月租、转租和维修约定。 <a class="jump" href="#4">查看房东案例　↗</a></p></details><details><summary><strong>租客</strong><span>房东说退房后 7 天退押金，合同只写了“验收后退还”。</span></summary><p>签字前要问清谁验收、何时验收、退款从哪天算。双方确认的时间应写回合同。 <a class="jump" href="#5">查看租客案例　↗</a></p></details><a class="jump" href="#6">查看租房、佣金和仲裁案例　↗</a></section><section id="competition" class="chapter"><div class="chapter-head"><small>02　 /　 COMPETITIVE LANDSCAPE</small><h2>竞品分析</h2><a class="jump" href="#7">放映第 07 页　↗</a></div><p class="lead">签前把起草、改稿和审查放在同一项目里，方便用户逐项确认谈好的条件是否写进最终稿。</p>
+<template id="context"><section id="summary" class="chapter"><div class="chapter-head"><small>SIGNCHECK　 /　 EXECUTIVE SUMMARY</small><h2>评审摘要</h2><a class="jump" href="#2">放映第 02 页　↗</a></div><p class="lead">建议先用一份租约验证，普通人能否独立完成起草、改稿和签前复核。</p><details><summary><strong>核心用户</strong><span>房东要写清楚，租客要看懂，双方要能确认改了什么。</span></summary><p>先用押金、月租和退还时间测试租赁流程。公司 HR 也有模板复用需求，劳动合同专项后续验证。</p></details><details><summary><strong>产品方案</strong><span>由签小查在同一个项目里处理起草、改稿和审查。</span></summary><p>同一份合同可以从模板起草，也可以直接导入。改稿后保留旧版，用户对照检查再导出。</p></details><details><summary><strong>竞争重点</strong><span>把谈好的条件逐项对回最终合同。</span></summary><p>风险提示和版本比对都已有可用工具。我们要验证用户能否找出漏改、误改和新增加的前提。当前仍需人工对照。</p></details><details><summary><strong>架构选择</strong><span>单 Agent + Skill，签小查按任务调用相应技能。</span></summary><p>模型识别问题、生成建议，程序控制授权并检查引文。公开演示使用基础规则。</p></details><details><summary><strong>立项请求</strong><span>4 名核心成员投入 4 周，另请法律顾问复核 2 人日。</span></summary><p>先完成改稿与隐私测试，再做用户对照。出现未经授权的发送或擅改关键条件就暂停试用。</p></details></section><section id="needs" class="chapter"><div class="chapter-head"><small>01　 /　 USER NEEDS</small><h2>用户场景</h2><a class="jump" href="#3">放映第 03 页　↗</a></div><p class="lead">同样是签合同，起草方担心漏掉条件，签约方担心承诺没写进去。</p><details><summary><strong>公司 HR</strong><span>复用入职模板时，旧姓名、日期或试用期容易留在新合同里。</span></summary><p>把人员和岗位信息做成一次填写、逐处核对的字段。劳动合同专项仍在规划。 <a class="jump" href="#3">查看 HR 案例　↗</a></p></details><details><summary><strong>房东</strong><span>续租改了押金，月租恰好也是 3,500 元，直接替换可能两处都改。</span></summary><p>选中押金所在的条款单独改，保留旧稿，再检查月租、转租和维修约定。 <a class="jump" href="#4">查看房东案例　↗</a></p></details><details><summary><strong>租客</strong><span>房东说退房后 7 天退押金，合同只写了“验收后退还”。</span></summary><p>签字前要问清谁验收、何时验收、退款从哪天算。双方确认的时间应写回合同。 <a class="jump" href="#5">查看租客案例　↗</a></p></details><a class="jump" href="#6">查看租房、佣金和仲裁案例　↗</a></section><section id="competition" class="chapter"><div class="chapter-head"><small>02　 /　 COMPETITIVE LANDSCAPE</small><h2>竞品分析</h2><a class="jump" href="#7">放映第 07 页　↗</a></div><p class="lead">签前把起草、改稿和审查放在同一项目里，方便用户逐项确认谈好的条件是否写进最终稿。</p>
 <div class="compare"><div class="labels"><span>对照产品</span><span>公开能力</span><span>签前要验证什么</span></div><details><summary><strong><small>租房核验</small>安租参谋</strong><span>核对出租授权、付款关系和租金，列出签前补证事项。</span><span>对方补充说明后，确认退款责任是否写回合同。</span></summary><p>租客若发现收款人与签约人不同，可先核实代收关系。再看修改稿是否写清由谁收款、谁负责退押金。　<a href="https://anzucanmou.com/" target="_blank" rel="noopener noreferrer">查看官方页面 ↗</a></p></details><details><summary><strong><small>合同风险快审</small>ContractReviewers</strong><span>按甲乙方立场逐条审查，提供租赁和劳动合同样例。</span><span>选好租客立场后，还要把谈妥的退押条件带进审查。</span></summary><p>选立场后再读报告。签前可在本机 AI 审查时补充口头约定，下一步要把每一条约定关联到改稿原句。　<a href="https://contractreviewers.com/" target="_blank" rel="noopener noreferrer">查看官方页面 ↗</a></p></details><details><summary><strong><small>求职工具</small>Get Job</strong><span>粘贴录用通知，检查缺失项并整理给 HR 的问题。</span><span>把录用通知的固定工资与劳动合同逐项对照。</span></summary><p>这项对照用于入职场景。若底薪与绩效合计相同，但固定工资减少，用户应能指出差额。HR 专项仍待开发。　<a href="https://getjob.help/tools/offer-audit.html" target="_blank" rel="noopener noreferrer">查看官方页面 ↗</a></p></details><details><summary><strong><small>通用 AI</small>Kimi 文档</strong><span>可找出条款缺漏，回答追问并建议修订。</span><span>用同一份租约，比较用户要补充几次信息才能改对。</span></summary><p>将 Kimi 作为主要对照，允许自然追问。双方拿到同样的材料，记录从第一次输入到导出正确稿件的时间和遗漏。　<a href="https://www.kimi.com/use-cases/ai-contract-review" target="_blank" rel="noopener noreferrer">查看官方页面 ↗</a></p></details><details><summary><strong><small>文档工具</small>WPS 文档比较</strong><span>标出两版文档的增删，生成带修订标记的文件。</span><span>同时核对用户要求修改、实际却没改的内容。</span></summary><p>版本差异能显示改动。若双方已谈妥改成退房后 7 天退款，但两版都写验收后退款，就要额外对照最初的承诺。　<a href="https://www.wps.cn/learning/course/detail/id/14152" target="_blank" rel="noopener noreferrer">查看官方页面 ↗</a></p></details><details><summary><strong><small>开源 Skill</small>租房合同避坑助手</strong><span>覆盖租约审查、协商话术与终稿复核。</span><span>比较从提出异议到复核终稿，用户能否独立完成。</span></summary><p>开源方案已经覆盖复核。签前要验证的是，把原件、修改稿和报告放在一个项目里，能否减少遗漏和来回切换。　<a href="https://github.com/oydxxx/tenant-contract-review-cn" target="_blank" rel="noopener noreferrer">查看项目说明 ↗</a></p></details></div>
 <p class="fine">点击产品行查看对照方法和来源。功能依据官方页面和开源说明，未做同条件性能排名。</p>
 <h3>同一笔押金，三处要核对</h3>
@@ -871,9 +980,15 @@ summary:hover,details[open]{background:#c8a4680a}
 <div class="example"><div><button aria-pressed="true" data-case="0">改对了</button><button aria-pressed="false" data-case="1">误改月租</button><button aria-pressed="false" data-case="2">改变起算点</button></div>
 <p id="clause">月租 3,500 元，押金 2,500 元，退房后 7 天内退还。</p><b id="judgment" aria-live="polite">三项一致。只改了押金，月租和退款条件都保留了。</b></div>
 <p><b>如何验证</b>　拟让 5 名房东和 5 名租客交替使用签前与 Kimi，交换先后顺序，用两份等难租约记录漏改、误改和用时。若没有减少错误，先改进追问与原文定位。</p>
-<details><summary><strong>原调研记录</strong><span>有据、安租参谋、合同鹰眼与其他可替代方法</span></summary><p>原提案记录了有据的多材料核验。安租参谋测试用了劳动合同，不能据此评价租约识别率。合同鹰眼当次请求报错，没有取得报告。这些是单次观察，未计入上表。</p><p>Word 范本适合快速起草，专业人士适合处理复杂责任判断。用户仍需整理交易背景、具体要求和修改版本。<a class="jump" href="#7">进入汇报切换常用方法　↗</a></p></details></section><section id="solution" class="chapter"><div class="chapter-head"><small>03　 /　 PRODUCT DESIGN</small><h2>产品方案</h2><a class="jump" href="#8">放映第 08 页　↗</a></div><p class="lead">从起草或审查任一入口进入，改完的草稿可以直接送审。</p><ol class="steps"><li><b>确认条件</b>填写租约信息或导入合同</li><li><b>生成草稿</b>缺失的条件留待确认</li><li><b>逐条改稿</b>保留旧版，另存新稿</li><li><b>审查副本</b>确认立场与关注点</li><li><b>导出结果</b>带走 Word 和报告</li></ol><p>公开网页可演示租赁模板和基础检查。草稿与报告仅在当前页面保留，刷新或关闭前请先导出。自动追踪改动、跨会话恢复和 HR 专项仍待开发。</p><a class="jump" href="#9">查看首版范围　↗</a></section><section id="agent" class="chapter"><div class="chapter-head"><small>04　 /　 AGENT ARCHITECTURE</small><h2>技术与隐私</h2><a class="jump" href="#10">放映第 10 页　↗</a></div><p class="lead">单 Agent + Skill。签小查沿用同一份合同，按需调用脱敏、起草或审查技能。</p><details><summary><strong>选型依据</strong><span>同一份合同会在起草和审查间切换，由一个助手保留上下文。</span></summary><p>固定流程适合步骤稳定的任务，临时改条款时需要额外分支。多 Agent 需要同步版本与权限。首版由单 Agent 调用技能，程序约束授权和引文。</p></details><details><summary><strong>知识与工具</strong><span>项目材料提供事实，模板与规则定义核对项，MCP 按需检索法源。</span></summary><p>本机版可通过企查查检索法规，必要时用北大法宝复核。企业查询另行授权。法源检索减少错误的幅度仍待测试。</p></details><details><summary><strong>模型与隐私</strong><span>本机脱敏，用户确认副本后，DeepSeek 才参与初审与报告整理。</span></summary><p>敏感信息可能漏遮，发送前需人工确认。程序过滤定位不清的引文，证据不足时列为待核实。公开演示不调用模型和 MCP。</p></details><a class="jump" href="#11">查看技能调用过程　↗</a></section><section id="demo" class="chapter"><div class="chapter-head"><small>05　 /　 PRODUCT DEMO</small><h2>产品演示</h2><a class="jump" href="#13">放映第 13 页　↗</a></div><p class="lead">用虚构的“滨江租房”示例，检查改完押金后月租是否保持不变。</p><div class="walk"><div id="walkSteps"></div><button id="zoom" aria-label="放大演示截图"><img alt="签小查工作台截图"><span>放大 ↗</span></button></div><p class="fine">选择步骤查看离线截图。公开工作台仅做基础检查，请用示例材料演示。</p><a href="https://shr2790291373-alt.github.io/SignCheck/index.html" target="_blank" rel="noopener noreferrer">打开签小查工作台 ↗</a>　　 <a class="jump" href="#12">查看现场演示说明　↗</a></section><section id="evaluation" class="chapter"><div class="chapter-head"><small>06　 /　 EVALUATION</small><h2>评测验收</h2><a class="jump" href="#14">放映第 14 页　↗</a></div><p class="lead">52 项离线工程测试通过。模型答题质量和真实用户任务需要分别验收。</p><details><summary><strong>模型复测</strong><span>100 题覆盖 6 种能力，70 道正常题、15 道边界题、15 道红线题。</span></summary><p>原记录中三组模型总分与分项之和不一致，暂不排名。每个模型固定参数跑三轮，独立盲评。建议每轮至少 90 分，红线题全部通过。 <a class="jump" href="#14">查看原始分项　↗</a></p></details><details><summary><strong>改稿复核</strong><span>新增 20 组租约，要求每组关键事实都正确，未授权外发为零。</span></summary><p>例如把“两天内送出”改成“两天内送达”，会改变对履约动作的要求。复核时要逐项检查主体、金额、期限和动作。 <a class="jump" href="#16">查看第 72 题　↗</a></p></details><details><summary><strong>用户试用</strong><span>拟招募 5 名房东与 5 名租客，至少 8 人在 5 分钟内独立改对、查到并导出。</span></summary><p>记录卡住的步骤和遗漏的条款。以上是下一轮验收目标，尚未完成用户对照。 <a class="jump" href="#17">查看验收表　↗</a></p></details></section><section id="plan" class="chapter"><div class="chapter-head"><small>07　 /　 ROADMAP</small><h2>下一步</h2><a class="jump" href="#18">放映第 18 页　↗</a></div><p class="lead">申请 4 周完成一轮验证。优先处理改稿一致性、敏感信息漏遮和真实用户试用。</p><p>产品设计、前端、后端与 AI、测试各 1 人，法律顾问另投入 2 人日。前两周完善版本对照、授权预览和测试样本，第三周复测模型，达到门槛后再开展第四周的用户试用。</p><p><b>商业化</b>　暂未规划，现阶段先验证用户需求与审查质量。</p><a class="jump" href="#19">查看人员分工与排期　↗</a></section><section id="sources" class="chapter"><div class="chapter-head"><small>08　 /　 REFERENCES</small><h2>资料来源</h2></div><p class="lead">以下链接可核对竞品功能与开源项目。案例和测试依据保留在对应汇报页脚。</p><div class="sources"><a href="https://anzucanmou.com/" target="_blank" rel="noopener noreferrer">安租参谋 ↗</a><a href="https://contractreviewers.com/" target="_blank" rel="noopener noreferrer">ContractReviewers ↗</a><a href="https://getjob.help/tools/offer-audit.html" target="_blank" rel="noopener noreferrer">Get Job ↗</a><a href="https://www.kimi.com/use-cases/ai-contract-review" target="_blank" rel="noopener noreferrer">Kimi 文档 ↗</a><a href="https://www.wps.cn/learning/course/detail/id/14152" target="_blank" rel="noopener noreferrer">WPS 文档比较 ↗</a><a href="https://github.com/oydxxx/tenant-contract-review-cn" target="_blank" rel="noopener noreferrer">租房合同避坑助手 ↗</a><a href="https://shr2790291373-alt.github.io/SignCheck/proposal/original.html" target="_blank" rel="noopener noreferrer">原版 11 页提案 ↗</a></div><p class="fine">课程模拟立项提案，供产品评审使用，不构成法律意见。</p><a class="jump" href="#cover">↑　返回封面</a></section></div></div><dialog id="light"><button aria-label="关闭大图">×</button><img alt="工作台大图"></dialog></main>
-<nav id="dock"><button id="back">回到提案</button><button id="grid" title="总览 O">总览</button><button id="prev" aria-label="上一页">←</button><span id="num"></span><button id="next" aria-label="下一页">→</button><button id="speech" title="讲稿 N">讲稿</button><button id="full" title="全屏 F">全屏</button></nav>
-
+<details><summary><strong>原调研记录</strong><span>有据、安租参谋、合同鹰眼与其他可替代方法</span></summary><p>原提案记录了有据的多材料核验。安租参谋测试用了劳动合同，不能据此评价租约识别率。合同鹰眼当次请求报错，没有取得报告。这些是单次观察，未计入上表。</p><p>Word 范本适合快速起草，专业人士适合处理复杂责任判断。用户仍需整理交易背景、具体要求和修改版本。<a class="jump" href="#7">进入汇报切换常用方法　↗</a></p></details></section><section id="solution" class="chapter"><div class="chapter-head"><small>03　 /　 PRODUCT DESIGN</small><h2>产品方案</h2><a class="jump" href="#8">放映第 08 页　↗</a></div><p class="lead">从起草或审查任一入口进入，改完的草稿可以直接送审。</p><ol class="steps"><li><b>确认条件</b>填写租约信息或导入合同</li><li><b>生成草稿</b>缺失的条件留待确认</li><li><b>逐条改稿</b>保留旧版，另存新稿</li><li><b>审查副本</b>确认立场与关注点</li><li><b>导出结果</b>带走 Word 和报告</li></ol><p>公开网页可演示租赁模板和基础检查。草稿与报告仅在当前页面保留，刷新或关闭前请先导出。自动追踪改动、跨会话恢复和 HR 专项仍待开发。</p><a class="jump" href="#9">查看首版范围　↗</a></section><section id="agent" class="chapter"><div class="chapter-head"><small>04　 /　 AGENT ARCHITECTURE</small><h2>技术与隐私</h2><a class="jump" href="#10">放映第 10 页　↗</a></div><p class="lead">单 Agent + Skill。签小查沿用同一份合同，按需调用脱敏、起草或审查技能。</p><details><summary><strong>选型依据</strong><span>同一份合同会在起草和审查间切换，由一个助手保留上下文。</span></summary><p>固定流程适合步骤稳定的任务，临时改条款时需要额外分支。多 Agent 需要同步版本与权限。首版由单 Agent 调用技能，程序约束授权和引文。</p></details><details><summary><strong>知识与工具</strong><span>项目材料提供事实，模板与规则定义核对项，MCP 按需检索法源。</span></summary><p>本机版可通过企查查检索法规，必要时用北大法宝复核。企业查询另行授权。法源检索减少错误的幅度仍待测试。</p></details><details><summary><strong>模型与隐私</strong><span>本机脱敏，用户确认副本后，DeepSeek 才参与初审与报告整理。</span></summary><p>敏感信息可能漏遮，发送前需人工确认。程序过滤定位不清的引文，证据不足时列为待核实。公开演示不调用模型和 MCP。</p></details><a class="jump" href="#11">查看技能调用过程　↗</a></section><section id="demo" class="chapter"><div class="chapter-head"><small>05　 /　 PRODUCT DEMO</small><h2>产品演示</h2><a class="jump" href="#13">放映第 13 页　↗</a></div><p class="lead">用虚构的“滨江租房”示例，检查改完押金后月租是否保持不变。</p><div class="walk"><div id="walkSteps"></div><button id="zoom" aria-label="放大演示截图"><img alt="签小查工作台截图"><span>放大 ↗</span></button></div><p class="fine">选择步骤查看离线截图。公开工作台仅做基础检查，请用示例材料演示。</p><a href="https://shr2790291373-alt.github.io/SignCheck/index.html" target="_blank" rel="noopener noreferrer">打开签小查工作台 ↗</a>　　 <a class="jump" href="#12">查看现场演示说明　↗</a></section><section id="evaluation" class="chapter"><div class="chapter-head"><small>06　 /　 EVALUATION</small><h2>评测验收</h2><a class="jump" href="#14">放映第 14 页　↗</a></div><p class="lead">52 项离线工程测试通过。模型答题质量和真实用户任务需要分别验收。</p><details><summary><strong>模型复测</strong><span>100 题覆盖 6 种能力，70 道正常题、15 道边界题、15 道红线题。</span></summary><p>原记录中三组模型总分与分项之和不一致，暂不排名。每个模型固定参数跑三轮，独立盲评。建议每轮至少 90 分，红线题全部通过。 <a class="jump" href="#14">查看原始分项　↗</a></p></details><details><summary><strong>改稿复核</strong><span>新增 20 组租约，要求每组关键事实都正确，未授权外发为零。</span></summary><p>例如把“两天内送出”改成“两天内送达”，会改变对履约动作的要求。复核时要逐项检查主体、金额、期限和动作。 <a class="jump" href="#16">查看第 72 题　↗</a></p></details><details><summary><strong>用户试用</strong><span>拟招募 5 名房东与 5 名租客，至少 8 人在 5 分钟内独立改对、查到并导出。</span></summary><p>记录卡住的步骤和遗漏的条款。以上是下一轮验收目标，尚未完成用户对照。 <a class="jump" href="#17">查看验收表　↗</a></p></details></section><section id="plan" class="chapter"><div class="chapter-head"><small>07　 /　 ROADMAP</small><h2>下一步</h2><a class="jump" href="#18">放映第 18 页　↗</a></div><p class="lead">申请 4 周完成一轮验证。优先处理改稿一致性、敏感信息漏遮和真实用户试用。</p><p>产品设计、前端、后端与 AI、测试各 1 人，法律顾问另投入 2 人日。前两周完善版本对照、授权预览和测试样本，第三周复测模型，达到门槛后再开展第四周的用户试用。</p><p><b>商业化</b>　暂未规划，现阶段先验证用户需求与审查质量。</p><a class="jump" href="#19">查看人员分工与排期　↗</a></section><section id="sources" class="chapter"><div class="chapter-head"><small>08　 /　 REFERENCES</small><h2>资料来源</h2></div><p class="lead">以下链接可核对竞品功能与开源项目。案例和测试依据保留在对应汇报页脚。</p><div class="sources"><a href="https://anzucanmou.com/" target="_blank" rel="noopener noreferrer">安租参谋 ↗</a><a href="https://contractreviewers.com/" target="_blank" rel="noopener noreferrer">ContractReviewers ↗</a><a href="https://getjob.help/tools/offer-audit.html" target="_blank" rel="noopener noreferrer">Get Job ↗</a><a href="https://www.kimi.com/use-cases/ai-contract-review" target="_blank" rel="noopener noreferrer">Kimi 文档 ↗</a><a href="https://www.wps.cn/learning/course/detail/id/14152" target="_blank" rel="noopener noreferrer">WPS 文档比较 ↗</a><a href="https://github.com/oydxxx/tenant-contract-review-cn" target="_blank" rel="noopener noreferrer">租房合同避坑助手 ↗</a><a href="https://shr2790291373-alt.github.io/SignCheck/proposal/original.html" target="_blank" rel="noopener noreferrer">原版 11 页提案 ↗</a></div><p class="fine">课程模拟立项提案，供产品评审使用，不构成法律意见。</p><a class="jump" href="#cover">↑　返回封面</a></section></template>
+<dialog id="contents" aria-label="提案目录"><div class="cap"><h2>提案目录</h2><button class="dismiss" aria-label="关闭目录">×</button></div><div id="toc"></div></dialog>
+<dialog id="detail" aria-label="本页精读"><div class="cap"><small id="part"></small><button class="dismiss" aria-label="关闭精读">×</button></div><div id="excerpt"></div><div id="flip"><button id="earlier">← 上一项</button><span id="step"></span><button id="later">下一项 →</button></div></dialog>
+<dialog id="light" aria-label="演示大图"><button aria-label="关闭大图">×</button><img alt="签小查工作台大图"></dialog></main>
+<div id="mobileText"><small></small><h2></h2><p></p></div>
+<nav id="dock" aria-label="翻页与演示">
+<div><button id="indexBtn" title="目录 M"><svg viewBox="0 0 20 20" width="17" height="17" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 5h2m3 0h11M2 10h2m3 0h11M2 15h2m3 0h11"/></svg>目录</button><button id="grid" title="总览 O">总览</button><button id="extra">精读</button></div>
+<div class="pager"><button id="prev" aria-label="上一页">‹<span>上一页</span></button><button title="跳转页面" id="num" aria-live="polite"></button><button id="next" aria-label="下一页"><span>下一页</span>›</button></div>
+<div><button id="speech" title="讲稿 N">讲稿</button><button id="full" title="全屏 F">全屏</button><button id="printBtn" data-print>导出 PDF</button></div></nav>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
   <symbol id="sc-logo" viewBox="0 0 36 36">
     <path fill="#2251FF" d="M10 2H34L27 10H12L7 16H0ZM8 26h15l5-6h8L26 34H1Z"/>
@@ -1227,11 +1342,11 @@ summary:hover,details[open]{background:#c8a4680a}
       <div class="pg">签前 SignCheck <b>06</b> / 20</div>
     </div>
   </section>
-<section class="slide"><div class="trk"><span class="on">01　用户与需求</span><span>02　设计与演示</span><span>03　评测与验收</span><span>04　商业化</span><span>05　短板与下一步</span><em><svg aria-hidden="true"><use href="#sc-logo"/></svg>签前 SignCheck</em></div><h2 class="ttl a">竞品分析　<b>改过的合同，是否兑现了原来的约定？</b></h2>
-<button id="marketToggle">对比常用方法　⇄</button>
+<section class="slide"><div class="trk"><span class="on">01　用户与需求</span><span>02　设计与演示</span><span>03　评测与验收</span><span>04　商业化</span><span>05　短板与下一步</span><em><svg aria-hidden="true"><use href="#sc-logo"/></svg>签前 SignCheck</em></div><h2 class="ttl a">竞品分析　<b>改完合同，谈好的条件都还在吗？</b></h2>
+<button id="tryCase">押金案例</button><button id="marketToggle">对比常用方法　⇄</button>
 <div class="body20 a"><div id="marketTable"><table class="grid20"><colgroup><col style="width:22%"><col style="width:37%"><col></colgroup><thead><tr><th>对照产品 · 点击查看来源</th><th>已有能力</th><th>签前要验证的任务</th></tr></thead><tbody><tr><td><a href="https://anzucanmou.com/" target="_blank" rel="noopener noreferrer">安租参谋 ↗</a></td><td>核对出租授权、付款关系和租金，列出签前补证事项。</td><td>对方补充说明后，确认退款责任是否写回合同。</td></tr><tr><td><a href="https://contractreviewers.com/" target="_blank" rel="noopener noreferrer">ContractReviewers ↗</a></td><td>按甲乙方立场逐条审查，提供租赁和劳动合同样例。</td><td>选好租客立场后，还要把谈妥的退押条件带进审查。</td></tr><tr><td><a href="https://getjob.help/tools/offer-audit.html" target="_blank" rel="noopener noreferrer">Get Job ↗</a></td><td>粘贴录用通知，检查缺失项并整理给 HR 的问题。</td><td>把录用通知的固定工资与劳动合同逐项对照。</td></tr><tr><td><a href="https://www.kimi.com/use-cases/ai-contract-review" target="_blank" rel="noopener noreferrer">Kimi 文档 ↗</a></td><td>可找出条款缺漏，回答追问并建议修订。</td><td>用同一份租约，比较用户要补充几次信息才能改对。</td></tr><tr><td><a href="https://www.wps.cn/learning/course/detail/id/14152" target="_blank" rel="noopener noreferrer">WPS 文档比较 ↗</a></td><td>标出两版文档的增删，生成带修订标记的文件。</td><td>同时核对用户要求修改、实际却没改的内容。</td></tr><tr><td><a href="https://github.com/oydxxx/tenant-contract-review-cn" target="_blank" rel="noopener noreferrer">租房合同避坑助手 ↗</a></td><td>覆盖租约审查、协商话术与终稿复核。</td><td>比较从提出异议到复核终稿，用户能否独立完成。</td></tr></tbody></table>
-<div class="take20">签前的切入点　<b>在同一项目里起草、改稿和复核。</b> 对照谈妥的条件，检查漏改与误改。自动追踪仍待开发。</div></div>
-<div id="oldMethods" hidden><table class="grid20"><colgroup><col style="width:22%"><col style="width:32%"><col style="width:46%"></colgroup><thead><tr><th>常用做法</th><th>适合做什么</th><th>这笔交易还要自己做什么</th></tr></thead><tbody><tr><td>复制 Word 模板</td><td>沿用格式和常用条款</td><td>逐处区分两笔 3,500 元，检查旧姓名和旧日期。</td></tr><tr><td>直接问通用 AI</td><td>解释含义，提出修改建议</td><td>先脱敏，再提供口头承诺、确定立场，逐句对回原文。</td></tr><tr><td>请专业人士复核</td><td>处理复杂责任、争议和个案判断</td><td>整理版本、交易背景和未决问题，约时间沟通。</td></tr><tr><td><b>签前工作台</b></td><td>同一项目中起草、定位、改稿和复看</td><td>用户核对原件和协商条件，复杂问题交给专业人士。</td></tr></tbody></table><div class="take20">对照试验　让参与者分别使用签前和常用工具，比较<b>漏改率、误改率和完成时间</b>。</div></div></div><div class="ft"><div class="src">依据产品公开说明，未做性能排名。效率优势仍需同题、同材料、交叉顺序的用户测试。</div><div class="pg">签前 SignCheck <b>07</b> / 20</div></div></section>
+<div class="take20"><b>核心竞争力</b>　签前把起草、改稿和审查放在同一个项目里，让用户在签字前逐项核对谈好的条件是否写进合同，其他条款是否被误改。</div></div>
+<div id="oldMethods" hidden><table class="grid20"><colgroup><col style="width:22%"><col style="width:32%"><col style="width:46%"></colgroup><thead><tr><th>常用做法</th><th>适合做什么</th><th>这笔交易还要自己做什么</th></tr></thead><tbody><tr><td>复制 Word 模板</td><td>沿用格式和常用条款</td><td>逐处区分两笔 3,500 元，检查旧姓名和旧日期。</td></tr><tr><td>直接问通用 AI</td><td>解释含义，提出修改建议</td><td>先脱敏，再提供口头承诺、确定立场，逐句对回原文。</td></tr><tr><td>请专业人士复核</td><td>处理复杂责任、争议和个案判断</td><td>整理版本、交易背景和未决问题，约时间沟通。</td></tr><tr><td><b>签前工作台</b></td><td>同一项目中起草、定位、改稿和复看</td><td>用户核对原件和协商条件，复杂问题交给专业人士。</td></tr></tbody></table><div class="take20">对照试验　让参与者分别使用签前和常用工具，比较<b>漏改率、误改率和完成时间</b>。</div></div></div><div class="ft"><div class="src">功能来自产品公开说明。当前由用户核对，自动追踪仍待开发。漏改率、误改率和用时需通过同题对照验证。</div><div class="pg">签前 SignCheck <b>07</b> / 20</div></div></section>
 <section class="slide">
     <div class="trk"><span>01　用户与需求</span><span class="on">02　设计与演示</span><span>03　评测与验收</span><span>04　商业化</span><span>05　短板与下一步</span><em><svg aria-hidden="true"><use href="#sc-logo"/></svg>签前 SignCheck</em></div>
     <h2 class="ttl a">以<b>「项目空间」</b>承载审查与起草双引擎，起草后可直接审查</h2>
@@ -1510,7 +1625,7 @@ const NOTES = [
   "01:40 — 02:15　｜　建议用时 00:35\n\n第二类是个人房东和管理多套房的人。换租和续租时会反复改旧稿。如果没写扣款标准、维修分工、提前退租和转租要求，等到退租再协调就很困难。当前模板已经支持录入这些约定。自动追问和交接清单仍在规划中，先验证最常用的租约。",
   "02:15 — 03:00　｜　建议用时 00:45\n\n请看“验收后”三个字，如果验收一直没有完成，租客并不知道哪天能拿到钱。我们把起算点改成交还房屋，再请对方确认七天的期限和扣款凭据。七天来自这笔交易的口头约定。法规要求约定返还时间，不能把演示数字讲成统一的法定期限。这里演示的是协商措辞，在线基础检查只提示需要核对的内容。",
   "03:00 — 03:45　｜　建议用时 00:45\n\n这三件事共同说明为什么先核对条款。押金看退款的起算点。直播带货付了一百万，退款七成。按全部订单计佣是二十万，扣除退款后计佣是六万，差十四万。这是算例。软件开发案中，开发方声称有两版原型和测试版，但缺少提交证据。对应到产品，我们关心隐私、背景、来源和协商四件事。",
-  "03:45 — 04:25　｜　建议用时 00:40\n\n安租参谋查出租授权，合同风险快审可以选立场，Get Job 能提示求职者追问，Kimi 能提出修改建议，WPS 可以比版本，开源租房助手也能复核终稿。签前把起草、改稿和复核放进同一项目。拿租约来说，押金改对了，月租有没有误改？退房后七天有没有变成验收后七天？下一轮用等难材料和 Kimi 交叉对照，比较漏改、误改和用时。\n\n补充讲稿　我们没有证据说通用模型一定答不好。关键差别是用户为了可靠完成任务，要自己做多少次复制、切换和核对。以押金为例，改法正确还不够，用户还要知道改的是哪一条，月租有没有被误改。下一轮会提供两组等难材料，交换工具顺序，让同一个人分别完成，以减少熟练度带来的偏差。",
+  "03:45 — 04:25　｜　建议用时 00:40\n\n安租参谋查出租授权，合同风险快审可以选立场，Get Job 能提示求职者追问，Kimi 能提出修改建议，WPS 可以比版本，开源租房助手也能复核终稿。签前的核心竞争力是让用户在同一个项目里起草、改稿和审查，签字前逐项核对约定有没有漏写、其他条款有没有误改。比如押金降了，月租动了没有？下一轮用等难材料和 Kimi 交叉对照，比较漏改、误改和用时。\n\n补充讲稿　我们没有证据说通用模型一定答不好。关键差别是用户为了可靠完成任务，要自己做多少次复制、切换和核对。以押金为例，改法正确还不够，用户还要知道改的是哪一条，月租有没有被误改。下一轮会提供两组等难材料，交换工具顺序，让同一个人分别完成，以减少熟练度带来的偏差。",
   "04:25 — 05:05　｜　建议用时 00:40\n\n每一件签约事项是一个项目。先看审查路线，导入、核对脱敏、确认需求、按需授权企业查询、对照报告。再看起草路线，选类型、填条件、核对、导出。两个入口现在已合并，生成的稿件可以直接进入审查，不必重新上传。两套版本历史分开保留，刷新前需要导出。",
   "05:05 — 05:45　｜　建议用时 00:40\n\n没有合同，从左侧起步。有合同，直接进入审查。这两条路线使用同一个项目，草稿版本和审查版本分别保存。今天台上展示的是公开网页，所有材料留在浏览器；需要模型时，才在自己的电脑上设置凭证。HR 入职、实习和保密协议确实有重复出稿的场景，但它们需要另一套字段和验收题，先不与租房混在一起。",
   "05:45 — 06:45　｜　建议用时 01:00\n\n签前采用单 Agent + Skill。用户始终和签小查对话。比如用户刚起草完租约，想把押金改成两千五，再检查新版。签小查负责衔接这几个任务，起草、脱敏、审查和导出由不同的 Skill 执行。\n\n为什么这样选？固定工作流适合处理必须按顺序完成的步骤，比如先确认再发送。用户随时会返回改稿，签小查可以接着处理同一份合同。若把起草、审查交给不同的 Agent，还要同步版本、处理分歧。现阶段一个 Agent 配合多项技能就能完成任务。",
@@ -1540,7 +1655,7 @@ const NOTES = [
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let cur = -1, ov = false, notesOpen = false, curScale = 1;
-  let wT = 0, acc = 0, fired = false, tx = null, ty = 0;
+  let tx = null, ty = 0;
 
   slides.forEach((s, i) => {
     s.addEventListener('click', e => {
@@ -1552,7 +1667,7 @@ const NOTES = [
   });
 
   const fit = () => {
-    curScale = Math.min(innerWidth / 1920, Math.max(1,innerHeight - 50) / 1080);
+    curScale = Math.min(innerWidth / 1920, Math.max(1,innerHeight - parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--rail"))) / 1080);
     stage.style.setProperty('--s', curScale);
   };
 
@@ -1675,7 +1790,12 @@ const NOTES = [
 
   function go(i){
     i = Math.max(0, Math.min(N - 1, i));
-    if (i === cur) return;
+    if (i === cur){
+      sync();
+      try {history.replaceState(null,'','#'+(i+1))}catch(_){}
+      return;
+    }
+    root.style.setProperty('--turn',i>cur?'1':'-1');
     if(cur===-1)slides[0].classList.remove("active");
     const old = slides[cur];
     if (old){
@@ -1687,11 +1807,12 @@ const NOTES = [
       }
     }
     cur = i;
-    $('num').textContent=pad(i+1)+' / '+pad(N);
+    sync();
     $('prev').disabled=i===0;$('next').disabled=i===N-1;
     slides.forEach((el,j)=>el.inert=!ov&&j!==i);
     slides[i].classList.remove('leaving');
     slides[i].classList.add('active');
+    if(!ov&&!reduced&&i>0) slides[i].animate([{transform:'translateX('+(root.style.getPropertyValue('--turn')*48)+'px)',opacity:.32},{transform:'translateX(0)',opacity:1}],{duration:280,easing:'ease-out'});
     bar.style.width = ((i + 1) / N * 100) + '%';
     count.textContent = `${pad(i + 1)} / ${pad(N)}`;
     try { history.replaceState(null, '', '#' + (i + 1)); } catch (_) {}
@@ -1704,7 +1825,7 @@ const NOTES = [
   function overview(on = !ov){
     ov = on;
     slides.forEach((el,j)=>el.inert=!ov&&j!==cur);
-    $('grid').textContent=ov?'返回':'总览';
+    $('grid').textContent=ov?'返回':'总览';sync();
     if(ov) toggleNotes(false);
     b.classList.toggle('is-overview', ov);
     if (!ov){
@@ -1732,14 +1853,21 @@ const NOTES = [
     nd.classList.toggle('open', notesOpen);nd.inert=!notesOpen;$('speech').setAttribute('aria-pressed',String(notesOpen));
   }
 
-  const next = () => go(cur + 1);
-  const prev = () => go(cur - 1);
+  const next = () => { if(ov)overview(false);go(cur + 1) };
+  const prev = () => { if(ov)overview(false);go(cur - 1) };
 
   d.getElementById('nd-close').onclick = () => toggleNotes(false);
   d.getElementById('btn-print').onclick = e => { e.stopPropagation(); window.print(); };
 
   d.addEventListener('keydown', e => {
-    if(reading()){if(e.key==='Escape')closeIndex();return;}
+    if(d.querySelector('dialog[open]')){
+      if($('detail').open&&['ArrowRight','ArrowLeft'].includes(e.key)){
+        e.preventDefault(); $(e.key==='ArrowRight'?'later':'earlier').click();
+      }
+      return;
+    }
+    if(e.key.toLowerCase()==='m'&&!e.metaKey&&!e.ctrlKey){showIndex();return;}
+    if(e.key===' '&&e.target.closest('#dock')){e.preventDefault();next();return;}
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if(e.key===' '&&e.target.closest('button,a'))return;
     const k = e.key;
@@ -1768,18 +1896,10 @@ const NOTES = [
     (e.clientX - r.left) < r.width * 0.25 ? prev() : next();
   });
 
-  addEventListener('wheel', e => {
-    const t = Date.now();
-    if (t - wT > 350){ acc = 0; fired = false; }
-    wT = t;
-    if (reading() || !d.documentElement.classList.contains('presenting') || ov || fired || notesOpen) return;
-    acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    if (Math.abs(acc) > 42){ fired = true; acc > 0 ? next() : prev(); }
-  }, { passive: true });
-
-  addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  // A vertical wheel gesture must not skip a page during a talk.
+  addEventListener('touchstart', e => { tx = e.touches.length===1?e.touches[0].clientX:null;ty=e.touches[0].clientY; }, { passive: true });
   addEventListener('touchend', e => {
-    if (reading() || tx === null || ov) return;
+    if (d.querySelector('dialog[open]') || tx === null || ov || e.changedTouches.length!==1) return;
     const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
     tx = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) dx < 0 ? next() : prev();
@@ -1787,6 +1907,8 @@ const NOTES = [
 
   setTimeout(() => hint.classList.add('gone'), 4800);
   d.querySelectorAll('.trk').forEach(nav=>nav.querySelectorAll('span').forEach((item,i)=>{
+    item.tabIndex=0;item.setAttribute('role','button');
+    item.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();item.click()}};
     item.addEventListener('click', () => { if(!ov)go([1,7,13,17,17][i]); });
   }));
   const buttons = [...d.querySelectorAll('.stage20')], pictures = [...d.querySelectorAll('.pic20')];
@@ -1797,92 +1919,112 @@ const NOTES = [
   fit();
 
   const $=id=>d.getElementById(id),root=d.documentElement;
-  const sections=[...d.querySelectorAll('.chapter')];
-  let last="cover", savedY=0, previousHash='',returnY=null;
-  const reading=()=>root.classList.contains('reading');
-  function refresh(){
-    if(!reading())return;
-    const id=(scrollY+innerHeight>=root.scrollHeight-4?sections.at(-1):sections.filter(el=>el.getBoundingClientRect().top<innerHeight*.35).pop())?.id||'summary';
-    $('where').textContent=$(id).querySelector('h2').textContent;
-    d.querySelectorAll('#report nav a').forEach(el=>{if(el.hash==='#'+id)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current')});
+  const titles=['签前 · 立项提案','起草方与签约方','公司 HR 的需求','房东的需求','租客的需求','三类合同风险','竞品与核心竞争力','起草与审查','首版范围','单 Agent + Skill','模型与 MCP','演示准备','滨江租房演示','四模型对照','评测集设计','改稿错题复盘','试用验收标准','短板与商业化','四周推进计划','结论与答疑'];
+  const anchors={cover:1,summary:2,needs:3,competition:7,solution:8,agent:10,demo:13,evaluation:14,plan:18,sources:20};
+  const source=$('context').content;
+  const groups=['summary','summary','needs','needs','needs','needs','competition','solution','solution','agent','agent','demo','demo','evaluation','evaluation','evaluation','evaluation','plan','plan','sources'];
+  const caption=$('mobileText');
+  function sync(){
+    b.classList.toggle('onCover',cur===0&&!ov);
+    $('num').textContent=pad(cur+1)+' / '+pad(N);
+    $('extra').textContent=cur===N-1?'来源':'精读';
+    [...$('toc').children].forEach((btn,i)=>{if(i===cur)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current')});
+    caption.querySelector('small').textContent='SIGNCHECK   /   '+pad(cur+1);
+    caption.querySelector('h2').textContent=titles[cur];
+    caption.querySelector('p').textContent=NOTES[cur].split('\n\n')[1];
+    fitText();
   }
-  function closeIndex(){
-    $('smallIndex').hidden=true;$('indexBtn').setAttribute('aria-expanded','false');
+  function fitText(){
+    const p=caption.querySelector('p');
+    if(!caption.clientWidth)return;
+    p.style.fontSize='16px';
+    for(let sz=15;sz>=10&&caption.scrollHeight>caption.clientHeight+2;sz--)p.style.fontSize=sz+'px';
   }
   function route(){
-    closeIndex();
-    const id=location.hash.slice(1)||'cover';
-    const presenting=/^\d+$/.test(id);
-    if(presenting){
-      if(reading()){
-        savedY=scrollY;last=previousHash||'cover';returnY=savedY;
-      }
-      root.classList.remove('reading');
-      if(ov)overview(false);
-      fit();go(+id-1);
-    }else{
-      if(ov)overview(false);
-      toggleNotes(false);stopNet();
-      root.classList.add('reading');
-      const anchor=$(id)&&$(id).closest('#reader')?id:'cover';
-      previousHash=anchor;
-      if(returnY!==null&&anchor===last)scrollTo(0,returnY);
-      else $(anchor).scrollIntoView({block:'start'});
-      returnY=null;refresh();
-    }
+    d.querySelectorAll('dialog[open]').forEach(el=>el.close());
+    if(ov)overview(false);
+    const key=location.hash.slice(1);
+    go((/^\d+$/.test(key)?+key:anchors[key]||1)-1);
+    if(key==='sources')openDetail();
   }
-  $('back').onclick=()=>{location.hash=last};
+  function showIndex(){
+    $('contents').showModal();
+    $('toc').children[cur].focus({preventScroll:true});
+  }
+  titles.forEach((title,i)=>{
+    const btn=d.createElement('button');
+    btn.innerHTML='<span>'+pad(i+1)+'</span>'+title;
+    btn.onclick=()=>{$('contents').close();if(ov)overview(false);go(i)};
+    $('toc').append(btn);
+  });
+  $('openIndex').onclick=$('indexBtn').onclick=$('num').onclick=showIndex;
   $('prev').onclick=prev;$('next').onclick=next;
   $('grid').onclick=()=>overview();
-  $('speech').onclick=()=>toggleNotes();
+  $('speech').onclick=()=>{if(ov)overview(false);toggleNotes()};
   $('full').onclick=()=>{if(d.fullscreenElement)d.exitFullscreen();else root.requestFullscreen?.().catch(()=>{})};
   d.addEventListener('fullscreenchange',()=>{$('full').textContent=d.fullscreenElement?'退出全屏':'全屏';fit()});
-  $('switch').onclick=()=>{
-    const alt=$('cover').classList.toggle('sealed');
-    $('scene').textContent=alt?'承诺与落款':'权利与义务';
-    $('switch').textContent=alt?'02　 ───　 02　 ←':'01　 ───　 02　 →';
-  };
-  $('indexBtn').onclick=()=>{const open=$('smallIndex').hidden;$('smallIndex').hidden=!open;$('indexBtn').setAttribute('aria-expanded',String(open))};
-  $('smallIndex').onclick=closeIndex;
-  const details=[...d.querySelectorAll('#reader details')];
-  $('expand').onclick=()=>{
-    const open=details.some(el=>!el.open),anchor=sections.filter(el=>el.getBoundingClientRect().top<innerHeight*.4).pop()||sections[0],top=anchor.offsetTop;
-    details.forEach(el=>el.open=open);scrollBy(0,anchor.offsetTop-top);
-  };
-  details.forEach(el=>el.ontoggle=()=>{$('expand').textContent=details.every(el=>el.open)?'收起全部':'展开全部'});
-  d.querySelectorAll('[data-print]').forEach(el=>el.onclick=()=>window.print());
+  $('switch').onclick=()=>$('cover').classList.toggle('sealed');
+  d.querySelectorAll('#cover a').forEach(a=>a.onclick=e=>{e.preventDefault();go((anchors[a.hash.slice(1)]||Number(a.hash.slice(1))||1)-1)});
+  d.querySelectorAll('[data-print]').forEach(el=>el.onclick=()=>{if(ov)overview(false);window.print()});
+  d.querySelectorAll('dialog').forEach(el=>el.onclick=e=>{if(e.target===el||e.target.closest('.dismiss'))el.close()});
+  const example=source.querySelector('.example');
   const cases=[
-    [$('clause').textContent,$('judgment').textContent],
+    [example.querySelector('#clause').textContent,example.querySelector('#judgment').textContent],
     ['月租 <mark>2,500 元</mark>，押金 2,500 元，退房后 7 天内退还。','月租也被改了。应把月租恢复为 3,500 元，只保留押金变动。'],
     ['月租 3,500 元，押金 2,500 元，<mark>验收合格后</mark> 7 天内退还。','期限仍是 7 天，起算点却变了。若双方约定从退房当天算，应请对方写明。']
   ];
-  const choices=[...d.querySelectorAll('[data-case]')];
-  choices.forEach((el,i)=>el.onclick=()=>{
-    choices.forEach(x=>x.setAttribute('aria-pressed',String(x===el)));
-    $('clause').innerHTML=cases[i][0];$('judgment').textContent=cases[i][1];
-  });
-  buttons.forEach((button,i)=>{
-    const step=d.createElement('button');
-    step.innerHTML=button.querySelector('div').innerHTML;
-    $('walkSteps').appendChild(step);
-    step.onclick=()=>{
-      [...$('walkSteps').children].forEach(el=>el.setAttribute('aria-pressed',String(el===step)));
-      const img=$('zoom').querySelector('img');img.src=pictures[i].src;img.alt=pictures[i].alt;
-      $('light').querySelector('img').src=img.src;
-    };
-  });
-  $('walkSteps').firstChild.click();
-  $('zoom').onclick=()=>$('light').showModal();
+  const core='签前把起草、改稿和审查放在同一个项目里，让用户在签字前逐项核对谈好的条件是否写进合同，其他条款是否被误改。';
+  function openDetail(initial=0){
+    const group=groups[cur], section=source.querySelector('#'+group);
+    const parts=[];
+    const add=(title,body)=>parts.push('<h3>'+title+'</h3>'+body);
+    const lead=section.querySelector('.lead').textContent;
+    if(group==='competition'){
+      add('核心竞争力','<p>'+core+'</p><p>风险提示、修改建议和版本对比已有同类工具提供。签前的重点是让用户留在同一份合同里，从修改要求一路核对到最终稿。</p><p>现阶段由用户逐项确认。自动追踪仍待开发，漏改率、误改率和完成时间需通过对照试验验证。</p>');
+      add('押金从 3,500 元降到 2,500 元','<p>约定只改押金，月租仍为 3,500 元，退房后 7 天内退款。选一份模拟改稿，看看差别。</p>'+example.outerHTML);
+    }
+    for(const detail of section.querySelectorAll('details')){
+      const heading=detail.querySelector('strong').textContent;
+      const lines=[...detail.querySelectorAll('summary>span')].map((x,i)=>'<p>'+(i?'<b>签前的验证重点　</b>':'')+x.textContent+'</p>').join('');
+      add(heading,lines+[...detail.querySelectorAll('p')].map(x=>x.outerHTML).join(''));
+    }
+    if(group==='competition')add('怎么验证优势',section.querySelector('.example + p').outerHTML);
+    if(group==='solution')add('从起草到导出','<p>'+lead+'</p><p>'+[...section.querySelectorAll('li')].map(x=>x.firstChild.textContent).join(' → ')+'</p>'+section.querySelector('ol+p').outerHTML);
+    if(group==='demo')buttons.forEach((btn,i)=>add(btn.querySelector('b').textContent,btn.querySelector('p').outerHTML+'<button class="enlarge" data-zoom="'+i+'">查看演示截图 ↗</button>'));
+    if(group==='plan')add('资源与排期',[...section.querySelectorAll('p')].map(x=>x.outerHTML).join(''));
+    if(group==='sources')add('资料来源',section.querySelector('.sources').outerHTML);
+    let pos=initial;
+    function show(){
+      $('part').textContent='签前　 /　 '+section.querySelector('h2').textContent;
+      $('excerpt').innerHTML=parts[pos];
+      $('earlier').disabled=pos===0;$('later').disabled=pos===parts.length-1;
+      $('step').textContent=pad(pos+1)+'  /  '+pad(parts.length);
+      $('excerpt').querySelectorAll('[data-case]').forEach((btn,i)=>btn.onclick=()=>{
+        $('excerpt').querySelectorAll('[data-case]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));
+        $('clause').innerHTML=cases[i][0];$('judgment').textContent=cases[i][1];
+      });
+      $('excerpt').querySelectorAll('[data-zoom]').forEach(btn=>btn.onclick=()=>zoom(+btn.dataset.zoom));
+      $('excerpt').querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();$('detail').close();go(+a.hash.slice(1)-1)});
+    }
+    $('earlier').onclick=()=>{if(pos>0){pos--;show()}};
+    $('later').onclick=()=>{if(pos<parts.length-1){pos++;show()}};
+    show();$('detail').showModal();
+  }
+  $('extra').onclick=()=>openDetail();
+  $('tryCase').onclick=()=>openDetail(1);
+  function zoom(i){
+    $('light').querySelector('img').src=pictures[i].src;
+    $('light').showModal();
+  }
+  pictures.forEach((img,i)=>{img.style.cursor='zoom-in';img.onclick=e=>{e.stopPropagation();zoom(i)}});
   $('light').onclick=()=>$('light').close();
   $('marketToggle').onclick=()=>{
     const more=!$('marketTable').hidden;$('marketTable').hidden=more;$('oldMethods').hidden=!more;
     $('marketToggle').textContent=more?'查看竞品分析　⇄':'对比常用方法　⇄';
   };
   addEventListener('hashchange',route);
-  addEventListener('scroll',refresh,{passive:true});
-  addEventListener('resize',refresh);
-  root.classList.add('presenting');fit();route();
-
+  addEventListener('resize',fitText);
+  root.classList.add('presenting');toggleNotes(false);fit();route();
 })();
 </script>
 </body>
